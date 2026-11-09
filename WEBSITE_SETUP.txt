@@ -1,0 +1,24 @@
+ZVERTEX3D WEBSITE — SETUP REQUIRED
+
+The website source and server are included. Database-backed features require your own Supabase project and email credentials; these cannot be pre-connected without private account keys.
+
+1) DATABASE
+- Create a Supabase project.
+- Open Supabase SQL Editor and run server/supabase/schema.sql.
+- In server/.env, set SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY).
+- Set a long random JWT_SECRET.
+
+2) EMAIL
+- Set SMTP_USER to your business mailbox and SMTP_PASS to its Google App Password (not your normal account password).
+- Keep ADMIN_EMAIL and MAIL_FROM configured for info@zvertex3d.com.
+
+3) DEPLOYMENT
+- Client: set VITE_API_URL to the deployed API URL in client/.env.
+- Server: deploy the server directory with Node.js 20 and set environment variables from server/.env.example.
+- Configure CLIENT_URL with https://zvertex3d.com,https://www.zvertex3d.com.
+- Deploy client to Netlify; deploy API to a Node host such as Render. Update client API URL after deployment.
+
+4) ADMIN
+- Follow server/seed.js and README.md instructions to create the initial administrator account. Never publish secrets or commit .env files.
+
+The website includes the existing quote/configurator, vendor, login, marketplace, admin, and database API workflows. No real credentials are bundled.

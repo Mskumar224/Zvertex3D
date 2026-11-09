@@ -1,241 +1,36 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useState } from "react";
-=======
-<<<<<<< HEAD
-import { useEffect, useMemo, useState } from "react";
-=======
-<<<<<<< HEAD
-import { useEffect, useMemo, useState } from "react";
-=======
-<<<<<<< HEAD
-import { useEffect, useMemo, useState } from "react";
-=======
-<<<<<<< HEAD
-import { useEffect, useMemo, useState } from "react";
-=======
-<<<<<<< HEAD
-import { useEffect, useMemo, useState } from "react";
-=======
-import { useMemo, useState } from "react";
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
-import { ArrowLeft, ArrowRight, Check, Download, LoaderCircle, Ruler, ShoppingCart } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, Mail, Ruler, Send, ShieldCheck, UploadCloud } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import Dropzone from "../components/Dropzone";
 import ModelViewer from "../components/ModelViewer";
-import { convertImageToStl, getVendors } from "../services/api";
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-import { useEffect } from "react";
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
+import { convertImageToStl, submitQuoteRequest } from "../services/api";
+import { solutionMap } from "../data/solutions";
 
-const materials = [
-  ["PLA", "Best for prototypes & decorative parts", 1],
-  ["PETG", "Tougher parts & functional use", 1.35],
-  ["ABS", "Heat resistance & engineering", 1.55],
-  ["Resin", "High-detail display pieces", 1.8]
-];
+const materials=[["FDM polymers — PLA / PLA+ / PETG / ABS / ASA","Thermoplastic prototypes and functional parts",1],["Flexible polymers — TPU / TPE","Flexible components, covers and protective parts",1.35],["Engineering polymers — PA / Nylon / PC","Application-dependent engineering components",1.7],["Fibre-filled composites — CF / GF","Stiffer components where design and process allow",2],["SLA / DLP resin","Fine-detail, smooth-finish and master-pattern parts",1.6],["SLS / MJF nylon powder","Durable complex polymer parts and repeat batches",2],["Metal alloy — aluminium / stainless / titanium","Specialist metal additive or machining route",3],["Silicone / PU / resin casting","Short-run moulded parts",1.7],["Injection-moulded thermoplastic","Production-volume polymer parts",2],["Not sure — recommend a route","Let Zvertex recommend the right material and process",1]];
+const defaultForm={name:"",email:"",phone:"",company:"",material:"Not sure — recommend a route",finish:"Standard",quantity:1,width:100,depth:100,height:8,projectType:"",message:""};
+const friendlyFailure="We got you — our team will reach you soon.";
+function isImage(file){return !!file&&file.type.startsWith("image/")}
+function isStl(file){return !!file&&(/\.stl$/i.test(file.name)||file.type==="model/stl")}
 
-export default function Configure() {
-  const [file, setFile] = useState(null);
-  const [asset, setAsset] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ width: 100, depth: 100, height: 8, material: "PLA", finish: "Standard", quantity: 1, vendorId: "" });
-  const [vendors, setVendors] = useState([]);
-  const navigate = useNavigate();
-
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
-  useEffect(() => {
-    getVendors({ featured: true }).then(r => setVendors(r.data)).catch(() => {});
-  }, []);
-
-  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const numericForm = {
-    width: Math.min(300, Math.max(20, Number(form.width) || 100)),
-    depth: Math.min(300, Math.max(20, Number(form.depth) || 100)),
-    height: Math.min(30, Math.max(1, Number(form.height) || 8))
-  };
-
-  const materialFactor = materials.find(m => m[0] === form.material)?.[2] || 1;
-  const estimate = useMemo(() => Math.max(299, Math.round(
-    (numericForm.width * numericForm.depth * 0.018 + numericForm.height * 22)
-      * materialFactor * Math.max(1, Number(form.quantity) || 1)
-  )), [numericForm.width, numericForm.depth, numericForm.height, materialFactor, form.quantity]);
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-=======
-  useEffect(() => { getVendors({ featured: true }).then(r => setVendors(r.data)).catch(() => {}); }, []);
-
-  const materialFactor = materials.find(m => m[0] === form.material)?.[2] || 1;
-  const estimate = useMemo(() => Math.max(299, Math.round((form.width * form.depth * 0.018 + form.height * 22) * materialFactor * form.quantity)), [form, materialFactor]);
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
-
-  const generate = async () => {
-    if (!file) return alert("Please upload an image first.");
-    setLoading(true);
-    try {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
-      const res = await convertImageToStl(file, {
-        width: numericForm.width,
-        depth: numericForm.depth,
-        height: numericForm.height
-      });
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-=======
-      const res = await convertImageToStl(file, { width: form.width, depth: form.depth, height: form.height });
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
-      setAsset(res.data);
-    } catch (e) {
-      alert(e.response?.data?.message || "Model generation failed.");
-    } finally { setLoading(false); }
-  };
-
-  const change = (key, value) => setForm(f => ({ ...f, [key]: value }));
-
-  return (
-    <section className="builder-page">
-      <div className="container">
-        <div className="builder-head">
-          <div><div className="eyebrow">MODEL BUILDER</div><h1>Create your printable model.</h1><p className="muted">Image → STL relief → customize → order.</p></div>
-          <Link to="/" className="back-link"><ArrowLeft size={15}/> Back home</Link>
-        </div>
-
-        <div className="builder-layout">
-          <aside className="builder-panel">
-            <div className="step-label"><span>01</span> SOURCE IMAGE</div>
-<<<<<<< HEAD
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={previewUrl} alt="source" /><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
-=======
-<<<<<<< HEAD
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={previewUrl} alt="source" /><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
-=======
-<<<<<<< HEAD
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={previewUrl} alt="source" /><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
-=======
-<<<<<<< HEAD
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={previewUrl} alt="source" /><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
-=======
-<<<<<<< HEAD
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={previewUrl} alt="source" /><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
-=======
-<<<<<<< HEAD
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={previewUrl} alt="source" /><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
-=======
-            {!file ? <Dropzone onFile={setFile}/> : <div className="uploaded-preview"><img src={URL.createObjectURL(file)} alt="source"/><div><strong>{file.name}</strong><small>{Math.round(file.size/1024)} KB</small></div><button onClick={() => {setFile(null);setAsset(null)}}>Change</button></div>}
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
-            <div className="step-label"><span>02</span> MODEL SIZE</div>
-            <div className="field-grid three">
-              <label>Width (mm)<input type="number" value={form.width} min="20" max="300" onChange={e=>change("width", e.target.value)}/></label>
-              <label>Depth (mm)<input type="number" value={form.depth} min="20" max="300" onChange={e=>change("depth", e.target.value)}/></label>
-              <label>Relief (mm)<input type="number" value={form.height} min="1" max="30" step="0.5" onChange={e=>change("height", e.target.value)}/></label>
-            </div>
-            <button className="button primary full" onClick={generate} disabled={loading}>{loading ? <><LoaderCircle className="spin"/> Generating STL…</> : <>Generate 3D model <ArrowRight size={17}/></>}</button>
-
-            <div className="step-label"><span>03</span> MATERIAL & FINISH</div>
-            <div className="material-list">
-              {materials.map(([name, desc]) => <button className={`material-option ${form.material===name ? "selected":""}`} key={name} onClick={()=>change("material",name)}><span><strong>{name}</strong><small>{desc}</small></span>{form.material===name && <Check size={18}/>}</button>)}
-            </div>
-            <label>Finish<select value={form.finish} onChange={e=>change("finish", e.target.value)}><option>Standard</option><option>Matte</option><option>Premium</option></select></label>
-            <label>Quantity<input type="number" min="1" max="100" value={form.quantity} onChange={e=>change("quantity", Math.max(1, Number(e.target.value)))}/></label>
-
-            <div className="price-card"><span>Estimated from</span><strong>₹{estimate.toLocaleString("en-IN")}</strong><small>Final quote may change by vendor, geometry and shipping.</small></div>
-            <button className="button lime full" disabled={!asset} onClick={()=>navigate("/marketplace", {state:{asset, form, estimate}})}><ShoppingCart size={17}/> Choose a manufacturing partner</button>
-          </aside>
-
-          <div className="builder-stage">
-            {asset ? <ModelViewer url={asset.stlUrl}/> : <div className="empty-viewer"><div className="ghost-cube"><Ruler size={42}/></div><h2>Your 360° preview lives here</h2><p>Upload an image and generate a model to inspect the relief from every angle.</p></div>}
-            {asset && <div className="viewer-toolbar"><span><Check size={15}/> STL ready</span><a href={asset.stlUrl} download><Download size={15}/> Download STL</a><span>Asset {asset.id?.slice(-8)}</span></div>}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+export default function Configure(){
+ const location=useLocation(); const [file,setFile]=useState(null); const [asset,setAsset]=useState(null); const [loading,setLoading]=useState(false); const [sending,setSending]=useState(false); const [notice,setNotice]=useState(""); const [sent,setSent]=useState(false); const [form,setForm]=useState({...defaultForm,projectType:solutionMap[location.state?.industry]?.label||(location.state?.industry==="film-production-props"?"Film production props & set fabrication":"")});
+ const previewUrl=useMemo(()=>file&&isStl(file)?URL.createObjectURL(file):null,[file]);
+ useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl)},[previewUrl]);
+ const numeric={width:Math.min(300,Math.max(20,Number(form.width)||100)),depth:Math.min(300,Math.max(20,Number(form.depth)||100)),height:Math.min(30,Math.max(1,Number(form.height)||8))};
+ const factor=materials.find(m=>m[0]===form.material)?.[2]||1;
+ const estimate=useMemo(()=>{if(!form.material.startsWith("FDM polymers")&&!form.material.startsWith("Flexible polymers"))return null;return Math.max(299,Math.round((numeric.width*numeric.depth*.018+numeric.height*22)*factor*Math.max(1,Number(form.quantity)||1)));},[numeric.width,numeric.depth,numeric.height,factor,form.quantity]);
+ useEffect(()=>{setAsset(null);setNotice(""); if(file&&isStl(file))setAsset({stlUrl:URL.createObjectURL(file),source:"STL"})},[file]);
+ useEffect(()=>()=>{if(asset?.stlUrl?.startsWith("blob:"))URL.revokeObjectURL(asset.stlUrl)},[asset]);
+ const change=(k,v)=>setForm(f=>({...f,[k]:v}));
+ const generate=async()=>{if(!file||!isImage(file)){setNotice("Upload a photo first to create a temporary 360° model preview.");return;} setLoading(true);setNotice("");try{const res=await convertImageToStl(file,{width:numeric.width,depth:numeric.depth,height:numeric.height}); const bytes=Uint8Array.from(atob(res.data.stlBase64),c=>c.charCodeAt(0)); const blob=new Blob([bytes],{type:"model/stl"}); const url=URL.createObjectURL(blob);setAsset({stlUrl:url,source:"Generated from photo"});}catch(e){console.error(e);setNotice(friendlyFailure)}finally{setLoading(false)}};
+ const submit=async e=>{e.preventDefault(); if(!file){setNotice("Please upload a file or photo so we can review the requirement.");return;} if(!form.name||!form.email||!form.phone){setNotice("Please add your name, email and phone number.");return;} setSending(true);setNotice("");try{await submitQuoteRequest({file,form,estimate:estimate||0,industry:location.state?.industry||"",previewGenerated:!!asset&&asset.source!=="STL"});setSent(true);}catch(err){console.error(err);setNotice(friendlyFailure)}finally{setSending(false)}};
+ if(sent)return <section className="section request-success"><div className="container"><div className="success-panel"><div className="success-icon"><Check/></div><div className="eyebrow">REQUEST RECEIVED</div><h1>We got you. Our team will reach you soon.</h1><p>Your project details were sent to <strong>info@zvertex3d.com</strong>. We did not save your uploaded file in a customer database.</p><div className="success-actions"><Link className="button lime" to="/">Back to Zvertex3D</Link><a className="button ghost" href="mailto:info@zvertex3d.com">Email us directly <Mail size={17}/></a></div></div></div></section>;
+ return <section className="builder-page request-page"><div className="container"><div className="builder-head"><div><div className="eyebrow">ZVERTEX3D · PROJECT INTAKE</div><h1>Send us what you have.</h1><p className="muted">Send an STL/STEP/CAD file, drawing or reference photo. We will review the application and recommend a suitable additive, moulding, machining or hybrid manufacturing route.</p></div><Link to="/" className="back-link"><ArrowLeft size={15}/> Back home</Link></div>
+ <form className="request-layout" onSubmit={submit}>
+  <aside className="builder-panel request-form-panel"><div className="request-kicker"><UploadCloud size={17}/> FILE-FIRST MANUFACTURING REVIEW</div><div className="step-label"><span>01</span> YOUR FILE</div>{!file?<Dropzone onFile={setFile}/>:<div className="uploaded-preview"><div className="file-preview-icon">{isImage(file)?<UploadCloud size={18}/>:<Ruler size={18}/>}</div><div><strong>{file.name}</strong><small>{(file.size/1024/1024).toFixed(2)} MB · {file.type||"CAD/drawing file"}</small></div><button type="button" onClick={()=>{setFile(null);setAsset(null)}}>Change</button></div>}
+  <p className="privacy-note"><ShieldCheck size={14}/> Uploaded files are processed for this request and are not saved in our customer database.</p>
+  <div className="step-label"><span>02</span> 360° PREVIEW</div>{file&&isImage(file)&&<button type="button" className="button primary full" onClick={generate} disabled={loading}>{loading?<><LoaderCircle className="spin"/> Generating temporary model…</>:<><Ruler size={17}/> Generate approximate 3D preview</>}</button>}{file&&isStl(file)&&<p className="small-note">Your STL is ready for an interactive 360° model preview.</p>}{file&&!isImage(file)&&!isStl(file)&&<p className="small-note">STEP/CAD/drawing files are sent directly to our team for review. An interactive 360° preview is available for STL files. Photo-based previews are approximate; connect with our team for validated geometry and 100% output.</p>}
+  <div className="step-label"><span>03</span> PROJECT DETAILS</div><div className="field-grid two"><label>Name<input required value={form.name} onChange={e=>change("name",e.target.value)} placeholder="Your name"/></label><label>Email<input required type="email" value={form.email} onChange={e=>change("email",e.target.value)} placeholder="you@company.com"/></label></div><div className="field-grid two"><label>Phone<input required value={form.phone} onChange={e=>change("phone",e.target.value)} placeholder="+91"/></label><label>Company / organisation<input value={form.company} onChange={e=>change("company",e.target.value)} placeholder="Optional"/></label></div><label>Who are you?<select value={form.projectType} onChange={e=>change("projectType",e.target.value)}><option value="">Select role / department</option><option value="Film production props & set fabrication">Film production props & set fabrication</option>{Object.values(solutionMap).map(item=><option value={item.label} key={item.slug}>{item.label}</option>)}</select></label><div className="field-grid two"><label>Material / process preference<select value={form.material} onChange={e=>change("material",e.target.value)}>{materials.map(m=><option key={m[0]}>{m[0]}</option>)}</select></label><label>Quantity<input type="number" min="1" max="1000" value={form.quantity} onChange={e=>change("quantity",e.target.value)}/></label></div><label>What do you need?<textarea rows="5" value={form.message} onChange={e=>change("message",e.target.value)} placeholder="Tell us dimensions, purpose, quantity, finish, deadline or anything else you know."/></label><button className="button lime full" disabled={sending}>{sending?<><LoaderCircle className="spin"/> Sending request…</>:<><Send size={17}/> Send to Zvertex3D</>}</button>{notice&&<div className="form-notice">{notice}</div>}<p className="mail-note"><Mail size={14}/> We reply from <strong>info@zvertex3d.com</strong>. Material selection is a starting preference; final route is confirmed after technical review.</p></aside>
+  <div className="request-stage"><div className="request-stage-top"><div><span>LIVE WORKSPACE</span><strong>{asset?"360° preview ready":"Your preview appears here"}</strong></div>{asset&&<span className="ready-pill"><Check size={14}/> Temporary only</span>}</div>{asset?<ModelViewer url={asset.stlUrl}/>:<div className="empty-viewer request-empty"><div className="ghost-cube"><Ruler size={42}/></div><h2>Preview without storing it.</h2><p>Photo-based previews are approximate geometry, not a dimensionally accurate reconstruction. For a 100% production-ready output, connect with our team for CAD reconstruction and validation.</p></div>}<div className="request-stage-footer"><span><Check size={14}/> No customer database for file storage</span><span><Mail size={14}/> Email handoff</span><span>{estimate?`Indicative FDM reference ₹${estimate.toLocaleString("en-IN")}`:"Quotation after process review"}</span></div></div>
+ </form></div></section>;
 }

@@ -1,31 +1,3 @@
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 4ff7eff4da625b0aa81943bb92486aeaeca350f5
->>>>>>> bfa6eea49934b7beb4ebc42a1ae246db25ad53c1
->>>>>>> a6a3db8e95390c1e7f8a89f32fc719b550f6b66b
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
 # Zvertex3D v2.5.0 — Supabase + GitHub + Netlify + Render
 
 ## 1. Supabase PostgreSQL
@@ -122,20 +94,7 @@ From the project root:
 git init
 git branch -M main
 git add .
-<<<<<<< HEAD
 git commit -m "Migrate Zvertex3D to Supabase PostgreSQL"
-=======
-<<<<<<< HEAD
-git commit -m "Migrate Zvertex3D to Supabase PostgreSQL"
-=======
-<<<<<<< HEAD
-git status
-git commit -m "Zvertex3D v2.5.1 deployment-ready"
-=======
-git commit -m "Migrate Zvertex3D to Supabase PostgreSQL"
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
 git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
 git push -u origin main
 ```
@@ -158,11 +117,10 @@ Customer browser
 → `SUPABASE_URL` + service-role key
 → Supabase PostgreSQL
 
-For image-to-STL:
-Browser uploads image → Render uses Sharp/STL generator → STL is stored in `model_assets` → browser downloads it through the Render API.
+For the public project-intake workflow:
+Browser uploads a file → Render processes it in memory → photo-to-STL generation (when requested) returns a temporary base64 STL to the browser → the 360° viewer uses a browser Blob URL → the project request is emailed to `info@zvertex3d.com`. The uploaded file is not written to Supabase.
 
-For orders:
-Browser submits configuration → Render validates vendor/model → Supabase `orders` row → optional email notifications.
+Legacy vendor/account/order routes remain available when Supabase is configured. The public quote workflow does not depend on them.
 
 For authentication:
 Render stores password hashes and verification tokens in Supabase `users`; the browser receives only the JWT session token.
@@ -181,18 +139,20 @@ npm run seed:admin
 Never put the admin password in GitHub.
 
 
-## Render production environment (v2.5.0)
+## Render production environment (v2.5.1)
 Set these variables on the `zvertex3d-api` Render service:
 - `SUPABASE_URL` = Supabase Project URL
 - `SUPABASE_SECRET_KEY` = Supabase Secret key (server-only)
 - `JWT_SECRET` = long random value
 - `CLIENT_URL` = `https://zvertex3d.com,https://www.zvertex3d.com`
-- `SMTP_USER` = `zvertex3d@gmail.com`
-- `SMTP_PASS` = Gmail App Password
-- `MAIL_FROM` = `zvertex3d@gmail.com`
-- `ADMIN_EMAIL` = `zvertex3d@gmail.com`
+- `SMTP_USER` = `info@zvertex3d.com`
+- `SMTP_PASS` = Google Workspace App Password for `info@zvertex3d.com`
+- `MAIL_FROM` = `Zvertex3D <info@zvertex3d.com>`
+- `ADMIN_EMAIL` = `info@zvertex3d.com`
 
-Use Node 20.x and redeploy. Then verify `/health` returns `ok: true` and `database: supabase-postgresql`.
+Use Node 20.x and redeploy. The public project-intake and temporary 3D-preview workflow does not require Supabase. If Supabase is unavailable, `/health` still returns `ok: true` with `database: optional/disconnected`; vendor/admin/account features require Supabase.
+
+For project emails, make sure the Google Workspace mailbox `info@zvertex3d.com` can send through SMTP with an App Password. The website sends the uploaded project file directly to `info@zvertex3d.com` and does not save that file in the customer database.
 
 ## Netlify
 Set `VITE_API_URL` to `https://zvertex3d-api.onrender.com/api`, then trigger a new deploy.
@@ -219,89 +179,45 @@ The homepage now uses the supplied Zvertex3D product photos from `client/public/
 - mobile-first responsive spacing and navigation styling
 
 After pulling the new code, run `npm install` and `npm run build` inside `client` before deployment.
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-=======
-# Zvertex3D v2.4.0 Deployment
 
-## Architecture
-Netlify (React) → Render (Express API) → Supabase PostgreSQL
+## Current production deployment checklist
 
-## Email policy
-All application communications are sent from/reply to `zvertex3d@gmail.com`. Signup and vendor applications send confirmation emails only. **No email verification is required.** Users can sign in immediately after signup.
+### Render API
+1. Create a **Web Service** from the Git repository. Root directory: `server`.
+2. Runtime: Node. Build command: `npm install`. Start command: `npm start`.
+3. Set `PORT=10000` and `NODE_ENV=production`.
+4. Add SMTP variables exactly as in `server/.env.example`: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER=info@zvertex3d.com`, `SMTP_PASS=<Google Workspace App Password>`, `MAIL_FROM=Zvertex3D <info@zvertex3d.com>`, `ADMIN_EMAIL=info@zvertex3d.com`.
+5. Set `CLIENT_URL` to the live Netlify URL during first deployment, then include your custom domains: `https://YOUR-SITE.netlify.app,https://zvertex3d.com,https://www.zvertex3d.com`.
+6. Supabase remains optional for the **file/quote email workflow**, but account/vendor features still require your Supabase variables.
+7. Confirm `https://YOUR-RENDER-SERVICE.onrender.com/health` returns JSON with `ok: true`.
 
-For Gmail SMTP, use a Google App Password in `SMTP_PASS`; never commit the password.
+### Netlify frontend
+1. Import the same Git repository into Netlify.
+2. Base directory: `client`. Build command: `npm run build`. Publish directory: `dist`.
+3. Add `VITE_API_URL=https://YOUR-RENDER-SERVICE.onrender.com/api`.
+4. Deploy.
+5. After the first deployment, open the Netlify site URL and test: home → industry → configure → quote email.
+6. Add your custom domain `zvertex3d.com` in Netlify DNS/domain settings.
+7. Once the custom domain is active, keep the Render `CLIENT_URL` values for both `https://zvertex3d.com` and `https://www.zvertex3d.com`.
 
-## Local backend
-Copy `server/.env.example` to `server/.env`, fill Supabase and Gmail settings, then run:
-`cd server`
-`npm install`
-`npm start`
+### Email workflow now included
+- Website visit notification → `info@zvertex3d.com` (once per browser session).
+- Signup → verification + welcome email.
+- Email verification → verification-success email.
+- Sign in → sign-in confirmation email to the signed-in account.
+- Vendor application → applicant confirmation + admin notification.
+- Project/quote request → admin email with attachment + customer confirmation.
+- The website never stores uploaded project files in a customer database.
 
-Health: `http://localhost:5000/health`
-
-## Netlify
-Build command: `cd client && npm install && npm run build`
-Publish directory: `client/dist`
-Environment: `VITE_API_URL=https://zvertex3d-api.onrender.com/api`
-
-## Render
-Root directory: `server`
-Build: `npm install`
-Start: `npm start`
-Health check: `/health`
-
-Required environment variables:
-- `NODE_ENV=production`
-- `PORT=10000`
-- `SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co`
-- `SUPABASE_SERVICE_ROLE_KEY=<server-only key>`
-- `JWT_SECRET=<strong secret>`
-- `CLIENT_URL=https://YOUR-NETLIFY-DOMAIN.netlify.app`
-- `SMTP_HOST=smtp.gmail.com`
-- `SMTP_PORT=587`
-- `SMTP_SECURE=false`
-- `SMTP_USER=zvertex3d@gmail.com`
-- `SMTP_PASS=<Google App Password>`
-- `MAIL_FROM=zvertex3d@gmail.com`
-- `ADMIN_EMAIL=zvertex3d@gmail.com`
-
-## STL generation
-The API now generates compact binary STL instead of large ASCII STL. Images are resized to a controlled mesh resolution to keep generation reliable. The browser gets a real STL URL and the included Three.js viewer provides drag/zoom/360° auto-rotation.
-
-## Vendor marketplace
-Vendor application → confirmation email → admin approval → vendor status becomes `approved` → public marketplace query automatically includes the store.
+### Visitor notification privacy note
+The website cannot know a guest's name, email or phone merely from opening a page. The visit alert therefore includes request/browser details such as page, time, IP, user-agent, referrer and screen size; name/email are included only when the visitor is already signed in.
 
 
-### Critical frontend API setting
-The frontend must never use `http://localhost:5000/api` in the production build. In Netlify, open **Site configuration → Environment variables** and set:
+## v3.0 — Hostinger domain + Netlify frontend
 
-`VITE_API_URL=https://zvertex3d-api.onrender.com/api`
+The current frontend is deployed on Netlify; Hostinger is the domain registrar only. You do not need to buy Hostinger web hosting for the React frontend. In Netlify, add `zvertex3d.com` and `www.zvertex3d.com` under the site's domain management, then use the exact DNS records Netlify displays in Hostinger → DNS Zone. Commonly this means an apex A record and a `www` CNAME, but use the values shown for your Netlify site rather than copying values from another project. Remove conflicting parking/forwarding records, wait for DNS propagation, then enable HTTPS in Netlify.
 
-Then trigger a new production deploy. Vite embeds `VITE_*` variables at build time, so changing the variable requires a rebuild/redeploy. If your Render dashboard shows a different backend hostname, use that exact hostname instead.
->>>>>>> 198dc3267cce374489a058aa74e737c1402dcabb
->>>>>>> 4ff7eff4da625b0aa81943bb92486aeaeca350f5
->>>>>>> bfa6eea49934b7beb4ebc42a1ae246db25ad53c1
->>>>>>> a6a3db8e95390c1e7f8a89f32fc719b550f6b66b
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
+Keep the existing backend service separately hosted (currently documented as Render) and set its `CLIENT_URL` to both production domains. Keep `VITE_API_URL` in Netlify pointed at the deployed API. Never place SMTP passwords, JWT secrets or database service keys in frontend environment variables.
+
+### Important stack audit
+The v2.9 source did not include Material UI; v3.0 adds MUI 7 and Emotion for shared theming and key interface controls while retaining custom CSS for the brand layout. The backend documentation and source indicate Supabase/PostgreSQL rather than MongoDB. Do not add a second database or buy hosting based on older project assumptions.

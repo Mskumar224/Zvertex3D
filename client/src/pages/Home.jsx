@@ -1,163 +1,131 @@
 import { Link } from "react-router-dom";
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 4ff7eff4da625b0aa81943bb92486aeaeca350f5
->>>>>>> bfa6eea49934b7beb4ebc42a1ae246db25ad53c1
->>>>>>> a6a3db8e95390c1e7f8a89f32fc719b550f6b66b
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
 import {
-  ArrowRight, Check, Layers3, Move3d, ShieldCheck, Sparkles, Zap, Bot,
-  Cpu, GraduationCap, CircuitBoard, HeartPulse, Building2,
-  Tractor, Factory, Palette, Stethoscope, Cog, TimerReset
+  ArrowRight, Check, Factory, Mail, MapPin, Phone, UploadCloud, Wrench,
+  Layers3, ScanLine, Boxes, Cog, Drill, Clapperboard, ShieldCheck,
+  PackageCheck, Workflow, FlaskConical, Ruler, Sparkles
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
 
-const heroProjects = [
-  { image: "/showcase/z-bot.png", label: "Robotics", title: "STEM & custom robots", text: "Build classroom-ready robots, functional mechanisms and application-specific machines." },
-  { image: "/showcase/medical-tooth.jpg", label: "Medical", title: "Medical & dental models", text: "High-detail anatomical, dental and educational models for training and demonstration." },
-  { image: "/showcase/jet-engine.jpg", label: "Engineering", title: "Engineering prototypes", text: "Turn complex mechanical ideas into tangible prototypes you can inspect, test and iterate." },
-  { image: "/showcase/smart-city.jpg", label: "Architecture", title: "Scale models & sites", text: "Bring buildings, site plans and development concepts into the physical world." }
+const technologyRoutes = [
+  { tag: "IN-HOUSE CAPABILITY", title: "FDM / FFF", detail: "Thermoplastic parts for functional prototypes, fixtures, housings and suitable end-use applications.", materials: "PLA / PLA+ · PETG · ABS / ASA · TPU / TPE · PA / Nylon · PC · CF / GF composites · PEEK / PEKK via compatible specialist processes", image: "/showcase/industrial-system-wide.jpg", alt: "Physical engineering model produced using filament-based additive manufacturing", status: "Available in-house" },
+  { tag: "PROJECT-BASED NETWORK", title: "SLA / DLP / MSLA", detail: "Fine-detail resin parts, smooth surfaces, master patterns, visual models and precision prototypes.", materials: "Standard · tough · flexible · clear · high-temperature · castable · engineering resins", image: "/showcase/cap-moulding-casting.jpg", alt: "Resin additive manufacturing prototype components", status: "Partner-enabled" },
+  { tag: "PROJECT-BASED NETWORK", title: "SLS / MJF", detail: "Durable polymer parts with complex geometry, functional assemblies and repeatable batches.", materials: "PA12 · PA11 · glass-filled nylon · TPU (subject to process availability)", image: "/showcase/cap-3d-printing.jpg", alt: "White 3D printed engineering part with internal channels", status: "Partner-enabled" },
+  { tag: "SPECIALIST METAL ROUTE", title: "Metal additive manufacturing", detail: "Complex metal geometries for suitable engineering applications using powder-bed fusion and other specialist metal AM routes.", materials: "AlSi10Mg aluminium · 316L stainless steel · Ti-6Al-4V titanium · Inconel · tool steel (route dependent)", image: "/showcase/hero-metal-additive.jpg", alt: "Metal 3D printed component produced using powder bed fusion additive manufacturing", status: "Specialist partner route" },
+  { tag: "COMPLEMENTARY PROCESS", title: "CNC & metal fabrication", detail: "Machined metal interfaces, plates, shafts, brackets and fabricated components that integrate with printed parts.", materials: "Aluminium · mild steel · stainless steel · brass · copper and specified alloys", image: "/showcase/cap-metal-manufacturing.jpg", alt: "Laser cutting process on a metal sheet", status: "Partner-enabled" },
+  { tag: "HYBRID MANUFACTURING", title: "Printed + machined assemblies", detail: "Combine printed geometry with metal inserts, fasteners, shafts, bearings, sheet-metal parts and finishing.", materials: "Engineering polymers + metals + elastomers + surface finishes", image: "/showcase/cap-injection-moulding.jpg", alt: "Finished plastic components from a moulding process", status: "Integrated project route" }
 ];
 
-const categories = [
-  { icon: GraduationCap, image: "/showcase/z-bot.png", title: "Educational & Functional Prototypes", text: "STEM kits, teaching aids, mechanisms and working prototypes." },
-  { icon: Palette, image: "/showcase/heart-model.png", title: "Caricatures, Idols & Collectibles", text: "Custom figurines, display pieces, miniatures and gift products." },
-  { icon: Stethoscope, image: "/showcase/medical-tooth.jpg", title: "Medical & Dental", text: "Anatomical models, dental teaching aids and medical demonstrations." },
-  { icon: Tractor, image: "/showcase/site-model.jpg", title: "Agriculture", text: "Farm layouts, equipment concepts, irrigation and field-scale models." },
-  { icon: Cog, image: "/showcase/jet-engine.jpg", title: "Engineering & Industrial", text: "Mechanical parts, assemblies, housings, jigs and test prototypes." },
-  { icon: Building2, image: "/showcase/smart-city.jpg", title: "Architecture & Real Estate", text: "Property models, site plans, buildings and presentation models." },
-  { icon: Bot, image: "/showcase/z-bot.png", title: "Robotics & Electronics", text: "Robot bodies, enclosures, mechanisms and custom hardware." },
-  { icon: Factory, image: "/showcase/industrial-system.png", title: "Enterprise Needs", text: "Low-volume production, custom fixtures, replacement parts and product development." }
+const manufacturingRoutes = [
+  { icon: FlaskConical, title: "Silicone moulds & vacuum casting", range: "One-offs to short runs", text: "Create a 3D printed or machined master, build a silicone mould, then cast polyurethane, resin or suitable elastomer parts. Useful when you need more parts than a one-off prototype but are not ready for hard production tooling.", image: "/showcase/cap-moulding-casting.jpg" },
+  { icon: Boxes, title: "Injection moulding", range: "Repeat and higher-volume production", text: "Use 3D printing to prove geometry and accelerate tooling development; move to machined moulds and conventional injection moulding when volumes, tolerances and economics justify it.", image: "/showcase/cap-injection-moulding.jpg" },
+  { icon: Cog, title: "CNC machining & metalwork", range: "Precision metal components", text: "Pair additive parts with CNC-milled or turned metal components, laser-cut sheet metal, welded/fabricated structures and finishing for complete assemblies.", image: "/showcase/cap-metal-manufacturing.jpg" },
+  { icon: Workflow, title: "Jigs, fixtures & rapid tooling", range: "Production-floor support", text: "Design and manufacture drill guides, assembly nests, checking aids, inspection gauges, positioning fixtures, soft jaws and custom tooling for manufacturing workflows.", image: "/showcase/industrial-system-wide.jpg" }
 ];
 
-const featured = [
-  ["/showcase/medical-tooth.jpg", "Dental teaching model", "Medical & Dental"],
-  ["/showcase/z-bot.png", "Z-Bot robotics platform", "Robotics & STEM"],
-  ["/showcase/jet-engine.jpg", "Jet engine cutaway", "Engineering"],
-  ["/showcase/heart-model.png", "Anatomical heart model", "Medical Education"],
-  ["/showcase/smart-city.jpg", "Smart site model", "Architecture"],
-  ["/showcase/industrial-system.png", "Industrial system", "Enterprise"],
-  ["/showcase/lung-model.jpg", "Lung anatomy model", "Medical Education"],
-  ["/showcase/site-model.jpg", "Masterplan scale model", "Architecture"]
+const whyUs = [
+  [ScanLine, "Start with the engineering problem", "We look at function, geometry, operating conditions, quantity and fit — not just the file format."],
+  [Layers3, "Choose the right process", "We compare additive, subtractive, moulding and hybrid routes instead of forcing every job into one technology."],
+  [ShieldCheck, "Prototype before committing", "Validate dimensions, assembly and design intent before investing in production tooling."],
+  [PackageCheck, "One coordinated project path", "From design review and prototyping to tooling, production coordination and delivery." ]
 ];
+
+const propServices = ["Character busts, heads and display sculptures", "Creature parts, masks, helmets and costume components", "Screen props, set dressing and scale models", "Detachable assemblies, fitment and internal mounting", "Texture, surface preparation, priming and paint-ready finishing", "Large-format parts split, joined and assembled"];
 
 export default function Home() {
-  const [heroIndex, setHeroIndex] = useState(0);
-  const [activeCategory, setActiveCategory] = useState("All");
-
-  useEffect(() => {
-    const timer = setInterval(() => setHeroIndex((value) => (value + 1) % heroProjects.length), 5200);
-    return () => clearInterval(timer);
-  }, []);
-
-  const activeHero = heroProjects[heroIndex];
-  const filteredCategories = useMemo(() => {
-    if (activeCategory === "All") return categories;
-    return categories.filter((item) => item.title.includes(activeCategory));
-  }, [activeCategory]);
-
-  const categoryFilters = ["All", "Education", "Medical", "Engineering", "Enterprise"];
-
-  return <>
-    <section className="hero hero-v3">
-      <div className="hero-glow hero-glow-one"/><div className="hero-glow hero-glow-two"/>
-      <div className="container hero-v3-grid">
-        <div className="hero-v3-copy">
-          <div className="pill hero-pill"><span className="status-dot"/> 3D PRINTING · PROTOTYPING · DIGITAL MANUFACTURING</div>
-          <h1>Make ideas <span>real.</span><br/>Not just digital.</h1>
-          <p className="hero-lead">From medical models and engineering prototypes to robots, scale models and custom products — Zvertex3D turns concepts into accurate physical objects.</p>
-          <div className="hero-actions"><Link className="button primary large" to="/configure">Start a project <ArrowRight size={18}/></Link><a className="button ghost large" href="#what-we-do">Explore what we do <Zap size={17}/></a></div>
-          <div className="trust-row"><span><Check size={15}/> Custom-built</span><span><Check size={15}/> Small-batch ready</span><span><Check size={15}/> India-based</span></div>
-          <div className="hero-metrics"><div><strong>8+</strong><span>use cases</span></div><div><strong>3D</strong><span>design → print</span></div><div><strong>1</strong><span>production partner</span></div></div>
+  return (
+    <div className="zv-corporate-home zv-manufacturing-home">
+      <section className="zv-hero zv-manufacturing-hero">
+        <div className="container zv-hero-grid">
+          <div className="zv-hero-copy">
+            <div className="zv-eyebrow"><span /> ZVERTEX PRIVATE LIMITED · HYDERABAD, INDIA</div>
+            <h1>One engineering partner. <em>Multiple manufacturing routes.</em></h1>
+            <p className="zv-hero-lead">Zvertex helps businesses turn product ideas, CAD files, drawings and physical-part requirements into manufacturable components. We combine 3D printing with machining, moulding, metal fabrication and production methods to find the right route for each project.</p>
+            <div className="zv-hero-actions">
+              <Link className="zv-button zv-button-primary" to="/configure"><UploadCloud size={18}/> Discuss a requirement</Link>
+              <a className="zv-button zv-button-secondary" href="#manufacturing-routes">Explore our capabilities <ArrowRight size={17}/></a>
+            </div>
+            <div className="zv-proof-points">
+              <span><Check size={16}/> Engineering-led process selection</span>
+              <span><Check size={16}/> Additive + traditional manufacturing</span>
+              <span><Check size={16}/> Prototype to production pathway</span>
+            </div>
+          </div>
+          <div className="zv-hero-photo-wrap">
+            <img className="zv-hero-photo" src="/showcase/hero-metal-additive.jpg" alt="Industrial laser cutting machine working on sheet metal" fetchPriority="high"/>
+            <div className="zv-photo-caption"><span>ADDITIVE · SUBTRACTIVE · HYBRID</span><strong>From a digital design to a production-ready part</strong></div>
+            <div className="zv-photo-index"><Factory size={16}/> Manufacturing & product development</div>
+          </div>
         </div>
+      </section>
 
-        <div className="hero-visual-card">
-          <div className="hero-visual-image"><img key={activeHero.image} src={activeHero.image} alt={activeHero.title}/><div className="hero-image-shade"/><div className="hero-image-label"><span>{activeHero.label}</span><strong>{activeHero.title}</strong><small>{activeHero.text}</small></div><div className="hero-image-index">0{heroIndex + 1} / 0{heroProjects.length}</div></div>
-          <div className="hero-dots">{heroProjects.map((project, index) => <button key={project.title} className={index === heroIndex ? "active" : ""} onClick={() => setHeroIndex(index)} aria-label={`Show ${project.title}`}/>)}</div>
-          <div className="hero-upload-mini"><div><span className="mini-kicker">QUICK START</span><strong>Have a design already?</strong><small>Upload it and move directly into the model builder.</small></div><Link to="/configure" aria-label="Open model builder"><ArrowRight size={18}/></Link></div>
+      <section className="zv-purpose-band">
+        <div className="container zv-purpose-grid">
+          <div><span>OUR PURPOSE</span><h2>Make manufacturing more accessible, adaptable and practical.</h2></div>
+          <p>We help engineering teams, manufacturers, product companies and creative studios reduce the distance between an idea and a physical outcome — selecting the right technology, material and production method for the job.</p>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section className="stats-strip stats-v3"><div className="container stats-grid"><div><strong>01</strong><span>Upload or describe</span></div><div><strong>02</strong><span>Design & configure</span></div><div><strong>03</strong><span>Print / prototype</span></div><div><strong>04</strong><span>Deliver & repeat</span></div></div></section>
+      <section className="zv-section zv-why-section">
+        <div className="container">
+          <div className="zv-section-heading"><div><div className="zv-kicker">WHY ZVERTEX</div><h2>Not just a printer. <em>A manufacturing problem-solver.</em></h2></div><p>Different parts need different processes. We help you make an informed decision before committing time and money.</p></div>
+          <div className="zv-why-grid">{whyUs.map(([Icon,title,copy])=><article key={title}><div><Icon size={21}/></div><h3>{title}</h3><p>{copy}</p></article>)}</div>
+        </div>
+      </section>
 
-    <section className="section category-section" id="what-we-do">
-      <div className="container">
-        <div className="section-heading category-heading"><div><div className="eyebrow">WHAT WE DO</div><h2>One platform. <em>Many possibilities.</em></h2></div><p>Choose the kind of physical outcome you need. We can help from concept and modelling through 3D printing and small-batch production.</p></div>
-        <div className="category-filter">{categoryFilters.map((filter) => <button key={filter} className={activeCategory === filter ? "active" : ""} onClick={() => setActiveCategory(filter)}>{filter}</button>)}</div>
-        <div className="category-grid">{filteredCategories.map(({ icon: Icon, image, title, text }) => <article className="category-card" key={title}><div className="category-image"><img src={image} alt={title}/><div className="category-icon"><Icon size={18}/></div></div><div className="category-body"><div><span className="category-kicker">ZVERTEX3D</span><h3>{title}</h3></div><p>{text}</p><Link to="/configure">Build something like this <ArrowRight size={15}/></Link></div></article>)}</div>
-      </div>
-    </section>
+      <section className="zv-section zv-tech-section" id="manufacturing-routes">
+        <div className="container">
+          <div className="zv-section-heading"><div><div className="zv-kicker">3D PRINTING TECHNOLOGY & MATERIALS</div><h2>More than one way to <em>build a part.</em></h2></div><p>We use our in-house FDM capability and coordinate specialist additive technologies through project-based manufacturing partners. Technology and material availability are confirmed against each requirement.</p></div>
+          <div className="zv-tech-grid">{technologyRoutes.map((item,i)=><article className="zv-tech-card" key={item.title}>
+            <div className="zv-tech-image"><img src={item.image} alt={item.alt} loading="lazy"/><span>{item.tag}</span></div>
+            <div className="zv-tech-content"><div className="zv-tech-title-row"><h3>{item.title}</h3><small>{item.status}</small></div><p>{item.detail}</p><div className="zv-materials"><strong>Material examples</strong><span>{item.materials}</span></div></div>
+          </article>)}</div>
+          <p className="zv-capability-disclaimer">Capability transparency: FDM/FFF is our current in-house additive process. SLA/DLP/MSLA, SLS/MJF, metal additive manufacturing, CNC machining and other specialist processes are arranged through external manufacturing partners where suitable. They are not represented as machines owned or operated by Zvertex.</p>
+        </div>
+      </section>
 
-    <section className="section work-showcase dark-showcase"><div className="container"><div className="section-heading"><div><div className="eyebrow">REAL WORK · REAL OBJECTS</div><h2>Designed to be <em>held.</em></h2></div><p>Use these examples as starting points for your next project. Every object can be adapted to your size, function and application.</p></div><div className="works-marquee"><div className="works-track">{[...featured, ...featured].map(([img,title,sub],i)=><article className="work-card" key={`${title}-${i}`}><img src={img} alt={title}/><div><span>{sub}</span><strong>{title}</strong><small>3D printed · custom</small></div></article>)}</div></div></div></section>
+      <section className="zv-section zv-hybrid-section">
+        <div className="container">
+          <div className="zv-section-heading"><div><div className="zv-kicker">HYBRID & COMPLEMENTARY MANUFACTURING</div><h2>Use 3D printing to unlock <em>the next process.</em></h2></div><p>3D printing is often the starting point — for a master, pattern, prototype, mould insert or custom geometry. The final part may come from casting, machining or moulding.</p></div>
+          <div className="zv-route-grid">{manufacturingRoutes.map(({icon:Icon,title,range,text,image})=><article className="zv-route-card" key={title}><div className="zv-route-image"><img src={image} alt={`${title} manufacturing reference`} loading="lazy"/></div><div className="zv-route-body"><div className="zv-route-icon"><Icon size={20}/></div><span>{range}</span><h3>{title}</h3><p>{text}</p></div></article>)}</div>
+          <div className="zv-batch-path"><div><strong>01 · Prototype</strong><span>3D printed or machined master</span></div><ArrowRight/><div><strong>02 · Short run</strong><span>Silicone mould + PU / resin casting</span></div><ArrowRight/><div><strong>03 · Scale up</strong><span>Production tooling + injection moulding</span></div></div>
+        </div>
+      </section>
 
-    <section className="section process-v3"><div className="container"><div className="section-heading"><div><div className="eyebrow">HOW IT WORKS</div><h2>From screen to <em>something tangible.</em></h2></div><p>No complicated manufacturing language. Tell us what you need, review the result and move forward when it looks right.</p></div><div className="process-grid">{[[Sparkles,"Share the idea","Upload a reference, logo, image, STL or describe what you need."],[Layers3,"Design & prepare","We turn the requirement into a printable, usable model."],[Move3d,"Review & configure","Choose dimensions, material, finish and quantity."],[ShieldCheck,"Make & deliver","Print locally through our workflow and get it delivered."]].map(([Icon,title,text])=><div className="process-card" key={title}><span><Icon/></span><h3>{title}</h3><p>{text}</p></div>)}</div></div></section>
+      <section className="zv-film-section" id="film-production">
+        <div className="container zv-film-grid">
+          <div className="zv-film-photo"><img src="/showcase/cap-film-props.jpg" alt="Large 3D printed mech sculpture being assembled in a workshop, representative of production prop fabrication" loading="lazy"/><span>FILM · OTT · THEATRE · DISPLAY</span></div>
+          <div className="zv-film-copy"><div className="zv-kicker">A DEDICATED CREATIVE MANUFACTURING VERTICAL</div><h2>Film production <em>props & physical builds.</em></h2><p>We welcome requirements from film production houses, art departments, prop designers and creative studios. From a digital sculpt or reference image, we can help develop physical props using suitable 3D printing, moulding, fabrication and finishing routes.</p>
+            <div className="zv-film-services">{propServices.map(x=><span key={x}><Check size={15}/>{x}</span>)}</div>
+            <div className="zv-film-note"><Clapperboard size={18}/><span>Share a reference, dimensions, quantity, finish and production deadline. We will review the build approach and quotation options.</span></div>
+            <Link className="zv-button zv-button-primary" to="/configure" state={{industry:"film-production-props"}}>Discuss a film prop project <ArrowRight size={16}/></Link>
+          </div>
+        </div>
+      </section>
 
-    <section className="section stem-section"><div className="container stem-grid"><div><div className="eyebrow">EDUCATION + ROBOTICS</div><h2>Build the robot. <em>Then build the learner.</em></h2><p className="muted">Our STEM and robotics work combines 3D printed hardware with age-appropriate mechanics, electronics and coding. Schools and training centres can start simple and grow into advanced projects.</p><div className="stem-chips"><span><GraduationCap/> Class 1–4</span><span><Bot/> Class 5–7</span><span><Cpu/> Class 8–10</span><span><CircuitBoard/> Advanced</span></div><Link className="button primary" to="/future-projects">Explore robotics <ArrowRight size={17}/></Link></div><div className="stem-panel stem-photo-panel"><img src="/showcase/z-bot.png" alt="Zvertex3D STEM robot"/><div className="stem-photo-copy"><span>READY TO BUILD</span><strong>Z-Bot</strong><small>Mechanical · electronic · programmable</small></div></div></div></section>
+      <section className="zv-section zv-capabilities-section" id="capabilities">
+        <div className="container">
+          <div className="zv-section-heading"><div><div className="zv-kicker">WHAT WE CAN HELP MANUFACTURE</div><h2>From a single component to a <em>complete workflow.</em></h2></div><p>Every project is reviewed for technical fit, material, quantity, finish and the most practical route to manufacture.</p></div>
+          <div className="zv-capability-grid zv-capability-grid-expanded">
+            {[
+              [Wrench,"Functional components","Brackets, housings, covers, mounts, ducts and suitable replacement parts."],
+              [Drill,"Jigs & fixtures","Drill guides, assembly nests, locating aids, soft jaws and positioning fixtures."],
+              [Ruler,"Inspection & gauges","Checking fixtures, go/no-go concepts, templates and custom measurement aids."],
+              [Boxes,"Prototype & batch parts","Concept, fit-check and functional prototypes; repeat small-batch components."],
+              [Cog,"Metal-integrated assemblies","Printed polymer parts combined with machined or fabricated metal hardware."],
+              [Sparkles,"Models, props & displays","Architectural models, product displays, film props and physical presentation models."]
+            ].map(([Icon,title,copy],i)=><article className="zv-capability-card" key={title}><div className="zv-cap-icon"><Icon size={21}/></div><span className="zv-card-number">0{i+1}</span><h3>{title}</h3><p>{copy}</p></article>)}
+          </div>
+        </div>
+      </section>
 
-    <section className="section medical-feature"><div className="container medical-feature-grid"><div className="medical-images"><img className="medical-main" src="/showcase/heart-model.png" alt="3D printed heart model"/><img className="medical-small" src="/showcase/medical-tooth.jpg" alt="3D printed dental model"/></div><div><div className="eyebrow">HIGH-DETAIL APPLICATIONS</div><h2>Precision where <em>details matter.</em></h2><p className="muted">Medical education, dental demonstration, anatomical models and engineering cutaways benefit from physical models that can be handled, explained and inspected from every angle.</p><div className="feature-list"><span><HeartPulse/> Anatomical & medical models</span><span><Stethoscope/> Dental & clinical education</span><span><Cog/> Mechanical cutaways & assemblies</span><span><TimerReset/> Rapid iteration for product teams</span></div><Link className="button primary" to="/configure">Discuss a model <ArrowRight size={17}/></Link></div></div></section>
+      <section className="zv-process-section"><div className="container zv-process-layout"><div><div className="zv-kicker zv-kicker-light">HOW WE WORK</div><h2>One brief.<br/><em>The right route.</em></h2><p>Send the part, drawing or problem. We assess what it needs to do, then recommend the manufacturing route that makes sense.</p></div><div className="zv-process-list">
+        <div><span>01</span><div><strong>Share your requirement</strong><p>Upload CAD, STL, STEP, drawing, reference photo or a short description.</p></div></div>
+        <div><span>02</span><div><strong>Engineering & process review</strong><p>We assess function, geometry, material, quantity, tolerance and finish.</p></div></div>
+        <div><span>03</span><div><strong>Route & quotation</strong><p>We recommend additive, machining, moulding or a hybrid combination and explain the scope.</p></div></div>
+        <div><span>04</span><div><strong>Manufacture & delivery</strong><p>After approval, we coordinate the agreed production route and delivery.</p></div></div>
+      </div></div></section>
 
-    <section className="section section-dark"><div className="container split-feature"><div><div className="eyebrow">BUILT FOR SCALE</div><h2>One platform. Many manufacturers.</h2><p className="muted-light">Zvertex3D connects customers with approved manufacturing capacity while keeping quality, marketplace visibility and customer experience under one roof.</p><div className="check-list"><span><Check/> Vendor-specific storefronts</span><span><Check/> Centralized order workflow</span><span><Check/> Admin approval & moderation</span><span><Check/> Custom products and robotics jobs</span></div><Link className="button lime" to="/vendor/register">Build your store <ArrowRight size={17}/></Link></div><div className="network-visual"><div className="network-core">Z3D</div><div className="node n1">Maker A</div><div className="node n2">Maker B</div><div className="node n3">Maker C</div><div className="node n4">Customer</div></div></div></section>
-
-    <section className="section cta-v3"><div className="container cta-banner"><div><div className="eyebrow">READY WHEN YOU ARE</div><h2>Bring the next idea to life.</h2><p className="muted">Upload a file, share a reference or start with a blank page.</p></div><Link className="button lime large" to="/configure">Start a project <ArrowRight size={18}/></Link></div></section>
-  </>;
+      <section className="zv-contact-section"><div className="container zv-contact-card"><div><div className="zv-kicker">LET'S DISCUSS YOUR REQUIREMENT</div><h2>Have a component, product or production challenge?</h2><p>Send your drawing, sample or reference. Our team will review the requirement and respond with a practical next step.</p></div><div className="zv-contact-actions"><Link className="zv-button zv-button-primary" to="/configure"><UploadCloud size={17}/> Submit a project</Link><a href="mailto:info@zvertex3d.com" className="zv-contact-link"><Mail size={16}/> info@zvertex3d.com</a><a href="tel:+917671002824" className="zv-contact-link"><Phone size={16}/> +91 76710 02824</a></div></div></section>
+      <section className="zv-location-strip"><div className="container"><MapPin size={18}/><span>8JH8+GFR, IPM Blood Bank Colony, Hayathnagar_Khalsa, Hyderabad, Telangana 501505</span><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=8JH8%2BGFR%2C%20IPM%20Blood%20Bank%20Colony%2C%20Hayathnagar_Khalsa%2C%20Hyderabad%2C%20Telangana%20501505">View location <ArrowRight size={14}/></a></div></section>
+    </div>
+  );
 }
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-=======
-=======
-import { ArrowRight, Check, Layers3, Move3d, ShieldCheck, Sparkles, Zap, Bot, Cpu, GraduationCap, CircuitBoard, Rotate3d, Rocket} from "lucide-react";
-import Dropzone from "../components/Dropzone"; import SectionHeading from "../components/SectionHeading"; import { useState } from "react";
-const works=[['/works/robot-arm.svg','Industrial robot arm','Functional prototype'],['/works/stem-bot.svg','STEM learning robot','Classroom-ready robotics'],['/works/caricature.svg','Custom caricature','Made-to-order product'],['/works/prototype.svg','Engineering prototype','Rapid iteration'],['/works/drone-part.svg','Drone component','Lightweight parts'],['/works/medical.svg','MedTech enclosure','Custom-fit housing']];
-export default function Home(){const[file,setFile]=useState(null);return <><section className="hero"><div className="hero-grid container"><div className="hero-copy"><div className="pill"><span className="status-dot"/> Digital manufacturing • Robotics • STEM</div><h1>Turn an idea into a <em>physical product.</em></h1><p className="hero-lead">Zvertex3D combines 3D printing, custom robotics and digital manufacturing into one production platform — from a first sketch to a functional prototype or classroom robot.</p><div className="hero-actions"><Link className="button primary large" to="/configure">Create a 3D model <ArrowRight size={18}/></Link><Link className="button ghost large" to="/future-projects">Explore future projects <Rocket size={17}/></Link></div><div className="trust-row"><span><Check size={15}/> Browser 360° preview</span><span><Check size={15}/> Approved vendor network</span><span><Check size={15}/> Custom robotics</span></div></div><div className="hero-card"><div className="hero-card-top"><span>QUICK START</span><span>01 / 03</span></div><h3>Start with your image</h3><p>Upload a high-contrast image and turn it into a printable relief model.</p><Dropzone compact={false} onFile={setFile}/>{file&&<div className="file-chip"><span>{file.name}</span><Check size={15}/></div>}<Link className="button primary full" to="/configure">Continue to model builder <ArrowRight size={17}/></Link><small>By continuing, you confirm you have rights to the uploaded content.</small></div></div></section><section className="stats-strip"><div className="container stats-grid"><div><strong>01</strong><span>Upload & convert</span></div><div><strong>02</strong><span>Customize & preview</span></div><div><strong>03</strong><span>Choose a maker</span></div><div><strong>04</strong><span>Order & track</span></div></div></section>
-<section className="section work-showcase"><div className="container"><SectionHeading eyebrow="RECENTLY MADE • DYNAMIC" title="Ideas already becoming real." text="A living showcase of what Zvertex3D can build — from functional robotics to custom products."/><div className="works-marquee"><div className="works-track">{[...works,...works].map(([img,title,sub],i)=><article className="work-card" key={i}><img src={img} alt={title}/><div><strong>{title}</strong><span>{sub}</span></div></article>)}</div></div></div></section>
-<section className="section stem-section"><div className="container stem-grid"><div><div className="eyebrow">ZVERTEX3D STEM ROBOTICS</div><h2>Don't just teach robotics. <em>Let students build one.</em></h2><p className="muted">Our customized STEM robots are designed around the learner — Class 1 through Class 10 — with age-appropriate electronics, coding, sensors, mechanics and project challenges. Schools can start with a guided classroom kit; advanced students can progress to chip-level experimentation and real-world automation.</p><div className="stem-chips"><span><GraduationCap/> Class 1–4</span><span><Bot/> Class 5–7</span><span><Cpu/> Class 8–10</span><span><CircuitBoard/> Chip-level tracks</span></div><Link className="button primary" to="/future-projects">Discover robotics roadmap <ArrowRight size={17}/></Link></div><div className="stem-panel"><div className="stem-orbit"><div className="stem-core"><Bot size={42}/><strong>BUILD</strong><small>CODE • TEST • CREATE</small></div><span className="orbit o1">Sensors</span><span className="orbit o2">Motors</span><span className="orbit o3">AI logic</span><span className="orbit o4">IoT</span></div></div></div><div className="container package-grid"><article><b>Explorer</b><span>Class 1–4</span><p>Safe low-voltage robot, block coding, movement, lights, sound and guided challenges.</p></article><article><b>Inventor</b><span>Class 5–7</span><p>Programmable motors, ultrasonic/IR sensors, line following, obstacle avoidance and modular experiments.</p></article><article><b>Engineer</b><span>Class 8–10</span><p>Microcontroller-based robotics, wireless control, sensor fusion, Python/C++ pathways and engineering projects.</p></article><article><b>Chip Lab</b><span>Advanced</span><p>Board-level exploration, GPIO, communication protocols, custom PCBs and application-specific robot builds.</p></article></div></section>
-<section className="section" id="how-it-works"><div className="container"><SectionHeading eyebrow="THE ZVERTEX WORKFLOW" title="From pixels to production." text="A clean workflow designed around the moment a customer has an idea and wants to make it real."/><div className="process-grid">{[[Sparkles,"Upload","Drop a product photo, logo, artwork or high-contrast image."],[Layers3,"Generate","Our image-to-relief engine creates a printable STL heightmap."],[Move3d,"Configure","Set dimensions, material, finish and delivery preference."],[ShieldCheck,"Manufacture","Choose an approved vendor and place your order."]].map(([Icon,title,text])=><div className="process-card" key={title}><span><Icon/></span><h3>{title}</h3><p>{text}</p></div>)}</div></div></section>
-<section className="section section-dark"><div className="container split-feature"><div><div className="eyebrow">BUILT FOR SCALE</div><h2>One platform. Many manufacturers.</h2><p className="muted-light">Zvertex3D connects customers with approved manufacturing capacity while keeping quality, marketplace visibility and customer experience under one roof.</p><div className="check-list"><span><Check/> Vendor-specific storefronts</span><span><Check/> Centralized order workflow</span><span><Check/> Admin approval & moderation</span><span><Check/> Custom products and robotics jobs</span></div><Link className="button lime" to="/vendor/register">Build your store <ArrowRight size={17}/></Link></div><div className="network-visual"><div className="network-core">Z3D</div><div className="node n1">Maker A</div><div className="node n2">Maker B</div><div className="node n3">Maker C</div><div className="node n4">Customer</div></div></div></section><section className="section"><div className="container cta-banner"><div><div className="eyebrow">READY WHEN YOU ARE</div><h2>Make the next object.</h2><p className="muted">Start with one image. End with something you can hold.</p></div><Link className="button primary large" to="/configure">Open model builder <ArrowRight size={18}/></Link></div></section></>}
->>>>>>> 198dc3267cce374489a058aa74e737c1402dcabb
->>>>>>> 4ff7eff4da625b0aa81943bb92486aeaeca350f5
->>>>>>> bfa6eea49934b7beb4ebc42a1ae246db25ad53c1
->>>>>>> a6a3db8e95390c1e7f8a89f32fc719b550f6b66b
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5

@@ -1,59 +1,66 @@
-import { useLocation, Link } from "react-router-dom";
-import { ArrowRight, MapPin, Star, Store as StoreIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-import { getVendors, placeOrder } from "../services/api";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Search, Heart, Bookmark, ChevronDown, Box, ArrowRight, Store, FileBox, Layers, UserCircle, Plus, Factory, Cpu, Wrench, Stethoscope, Home, Film, Cog, ScanLine, PackageCheck, Send } from "lucide-react";
+import { getVendors } from "../services/api";
 
-export default function Marketplace() {
-  const location = useLocation();
-  const { asset, form, estimate } = location.state || {};
-  const [vendors, setVendors] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [customer, setCustomer] = useState({ name: "", email: "", phone: "", address: "" });
-  const [placed, setPlaced] = useState(null);
-
-  useEffect(() => { getVendors().then(r=>setVendors(r.data)).catch(()=>{}); }, []);
-
-  const submit = async () => {
-    if (!asset || !selected) return alert("Select a vendor and generate a model first.");
-    if (!customer.name || !customer.email || !customer.phone) return alert("Please enter your contact details.");
-    try {
-      const r = await placeOrder({ customer, assetId: asset.id, vendorId: selected._id, configuration: form, estimatedPrice: estimate });
-      setPlaced(r.data);
-    } catch (e) { alert(e.response?.data?.message || "Order could not be placed."); }
-  };
-
-  if (placed) return <section className="center-page"><div className="success-card"><div className="success-icon">✓</div><div className="eyebrow">ORDER RECEIVED</div><h1>You're in the queue.</h1><p className="muted">Order <strong>#{placed.orderNumber}</strong> has been sent to {selected.name}. You'll receive updates at {customer.email}.</p><Link className="button primary" to="/">Back to Zvertex3D</Link></div></section>;
-
-  return (
-    <section className="section marketplace-page">
-      <div className="container">
-        <div className="builder-head"><div><div className="eyebrow">MANUFACTURING NETWORK</div><h1>Choose your maker.</h1><p className="muted">Only approved Zvertex3D vendors are published here. Compare verified makers and send your configured job directly to one.</p></div><span className="price-pill">Estimate · ₹{Number(estimate||0).toLocaleString("en-IN")}</span></div>
-        <div className="market-layout">
-          <div className="vendor-list">
-            {vendors.map(v => <button className={`vendor-card ${selected?._id===v._id?"selected":""}`} key={v._id} onClick={()=>setSelected(v)}>
-              <div className="vendor-avatar">{(v.storeName||v.name||"V").slice(0,1).toUpperCase()}</div>
-              <div className="vendor-main"><div className="vendor-title"><strong>{v.storeName || v.name}</strong>{v.featured && <span className="featured">FEATURED</span>}</div><p>{v.tagline || "Verified digital manufacturing partner"}</p><span className="vendor-meta"><MapPin size={13}/> {v.city || "India"} · <Star size={13}/> {v.rating?.toFixed?.(1) || "5.0"}</span></div>
-              <ArrowRight/>
-            </button>)}
-            {!vendors.length && <div className="empty-card">No approved vendors are available yet.</div>}
-          </div>
-
-          <aside className="order-summary">
-            <div className="summary-top"><StoreIcon/><span>ORDER DETAILS</span></div>
-            <h3>Your custom job</h3>
-            <div className="summary-line"><span>Material</span><strong>{form?.material || "—"}</strong></div>
-            <div className="summary-line"><span>Size</span><strong>{form ? `${form.width} × ${form.depth} × ${form.height} mm` : "—"}</strong></div>
-            <div className="summary-line"><span>Quantity</span><strong>{form?.quantity || 1}</strong></div>
-            <div className="summary-total"><span>Estimated total</span><strong>₹{Number(estimate||0).toLocaleString("en-IN")}</strong></div>
-            <input placeholder="Full name" value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/>
-            <input placeholder="Email" type="email" value={customer.email} onChange={e=>setCustomer({...customer,email:e.target.value})}/>
-            <input placeholder="Phone" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})}/>
-            <textarea placeholder="Delivery address (optional)" value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/>
-            <button className="button primary full" disabled={!selected || !asset} onClick={submit}>Place manufacturing request <ArrowRight size={17}/></button>
-            <small className="muted">Payment can be connected to Razorpay after vendor quote/confirmation.</small>
-          </aside>
-        </div>
-      </div>
-    </section>
-  );
+const capabilities = [
+ {name:"Polymer 3D printing",group:"Additive manufacturing",image:"/showcase/cap-3d-printing.jpg",detail:"FDM / FFF, resin printing and powder-bed polymer routes through suitable production partners.",tags:"PLA, PETG, ABS, engineering polymers, resin, nylon"},
+ {name:"Metal additive manufacturing",group:"Metal & precision",image:"/showcase/cap-metal-manufacturing.jpg",detail:"Complex metal geometries, lightweight structures and specialist metal AM through qualified partners.",tags:"Aluminium, stainless steel, titanium alloys"},
+ {name:"CNC machining",group:"Metal & precision",image:"/showcase/industrial-system-wide.jpg",detail:"Machined metal and engineering-plastic components, finishing operations and precision features.",tags:"Aluminium, steel, brass, engineering plastics"},
+ {name:"Laser cutting & fabrication",group:"Metal & precision",image:"/showcase/hero-metal-additive.jpg",detail:"Sheet-metal profiles, brackets, panels, enclosures and fabricated assemblies.",tags:"Mild steel, stainless steel, aluminium"},
+ {name:"Silicone moulds & casting",group:"Tooling & production",image:"/showcase/cap-moulding-casting.jpg",detail:"Master pattern to silicone tooling and resin / polyurethane casting for short production runs.",tags:"Silicone tooling, PU, epoxy and casting resins"},
+ {name:"Injection moulding",group:"Tooling & production",image:"/showcase/cap-injection-moulding.jpg",detail:"Tooling-led repeat production for higher quantities after design and mould feasibility review.",tags:"Production thermoplastics; tooling subject to quote"},
+ {name:"Jigs, fixtures & gauges",group:"Industrial engineering",image:"/showcase/cap-jigs-fixtures.jpg",detail:"Assembly aids, drill guides, inspection fixtures, locating nests and ergonomic workholding.",tags:"Printed polymers, aluminium, steel and hybrid builds"},
+ {name:"Film & production props",group:"Creative & display",image:"/showcase/cap-film-props.jpg",detail:"Hero props, replicas, masks, costume elements, set dressing and paint-ready display pieces.",tags:"Printed polymer, resin, foam, metal fittings and finishes"},
+ {name:"Product development & hybrid builds",group:"Industrial engineering",image:"/showcase/industrial-system.png",detail:"Combine additive parts with machined inserts, fasteners, sheet metal, casting and finishing.",tags:"Material and process selected around the application"}
+];
+const examples = [
+ {name:"Industrial Process Model",category:"Industrial & Engineering",image:"/showcase/industrial-system-wide.jpg",description:"Physical process and equipment demonstration models."},
+ {name:"Cutaway Jet Engine Model",category:"Industrial & Engineering",image:"/showcase/jet-engine.jpg",description:"Detailed cutaway assemblies and technical display models."},
+ {name:"Metal Functional Components",category:"Industrial & Engineering",image:"/showcase/market-functional-parts.jpg",description:"Custom housings, brackets, adapters and replacement components."},
+ {name:"Assembly & Inspection Fixture",category:"Industrial & Engineering",image:"/showcase/market-industrial-fixtures.jpg",description:"Workholding, locating and inspection support for production teams."},
+ {name:"Rapid Tooling Inserts",category:"Industrial & Engineering",image:"/showcase/market-rapid-tooling.jpg",description:"Prototype tooling, mould inserts and process validation aids."},
+ {name:"Dental Demonstration Model",category:"Healthcare",image:"/showcase/medical-tooth.jpg",description:"Anatomical and dental teaching models for demonstration."},
+ {name:"Anatomical Heart Model",category:"Healthcare",image:"/showcase/heart-detail.jpg",description:"Detailed educational anatomy models and display pieces."},
+ {name:"Lung Demonstration Model",category:"Healthcare",image:"/showcase/lung-model.jpg",description:"Anatomical teaching and demonstration models."},
+ {name:"Architectural Site Model",category:"Architecture & Construction",image:"/showcase/smart-city.jpg",description:"Architectural scale models and project presentation models."},
+ {name:"Architectural Detail Model",category:"Architecture & Construction",image:"/showcase/site-model.jpg",description:"Building components, site details and scale prototypes."},
+ {name:"Electronics Enclosure",category:"Robotics & Electronics",image:"/showcase/market-electronics-enclosures.jpg",description:"Custom electronic housings, instrument cases and sensor covers."},
+ {name:"Robotics & Mechanism Parts",category:"Robotics & Electronics",image:"/showcase/z-bot.png",description:"Robot brackets, mounts, mechanism covers and prototype parts."},
+ {name:"Film Production Prop Concept",category:"Art & Design",image:"/showcase/cap-film-props.jpg",description:"Custom props and detailed replicas developed to a production brief."},
+ {name:"Custom Decorative Form",category:"Art & Design",image:"/showcase/market-decorative-products.jpg",description:"Decorative objects, bespoke forms and display products."},
+ {name:"Custom Metal Mounting Bracket",category:"Industrial & Engineering",image:"/showcase/market-custom-solutions.jpg",description:"Application-specific metal and polymer mounting solutions."},
+ {name:"Precision CNC Metal Parts",category:"Metal Manufacturing",image:"/showcase/cap-metal-manufacturing.jpg",description:"Machined metal housings, flanges, adapters and precision parts."},
+ {name:"Silicone Tooling & PU Cast Parts",category:"Tooling & Production",image:"/showcase/cap-moulding-casting.jpg",description:"Short-run moulded and cast components from a master pattern."},
+ {name:"Injection Moulded Production Parts",category:"Tooling & Production",image:"/showcase/cap-injection-moulding.jpg",description:"Repeatable plastic parts using production tooling."},
+ {name:"Practical Film Prop & Replica",category:"Film & Creative",image:"/showcase/cap-film-props.jpg",description:"Custom prop concepts, replicas and paint-ready components."},
+ {name:"STEM Robotics Demonstrator",category:"Learning & STEM",image:"/showcase/z-bot.png",description:"Educational robot and interactive engineering demonstrators."}
+];
+const categoryGroups = [
+ {name:"Industrial & Engineering",subs:["Functional parts","Jigs & fixtures","Replacement parts","Rapid tooling"]},
+ {name:"Metal Manufacturing",subs:["CNC machined parts","Laser cut parts","Metal additive parts","Sheet metal enclosures"]},
+ {name:"Tooling & Production",subs:["Silicone moulds","PU casting","Injection moulding","Prototype tooling"]},
+ {name:"Robotics & Electronics",subs:["Robot components","Electronics enclosures","Sensor mounts","Grippers"]},
+ {name:"Healthcare",subs:["Anatomy models","Dental models","Medical prototypes"]},
+ {name:"Architecture & Construction",subs:["Scale models","Construction aids","Site models"]},
+ {name:"Film & Creative",subs:["Film props","Cosplay & costumes","Display models"]},
+ {name:"Learning & STEM",subs:["Education kits","Science models","Robotics kits"]}
+];
+export default function Marketplace(){
+ const [query,setQuery]=useState(""); const [category,setCategory]=useState("All Categories"); const [sort,setSort]=useState("Featured"); const [vendors,setVendors]=useState([]); const [liked,setLiked]=useState([]); const [saved,setSaved]=useState([]); const [expanded,setExpanded]=useState({});
+ useEffect(()=>{getVendors().then(r=>setVendors(r.data||[])).catch(()=>setVendors([]));},[]);
+ const vendorItems=useMemo(()=>vendors.flatMap(v=>(v.products||[]).map((p,i)=>({name:p.name||"Untitled product",category:p.category||"Industrial & Engineering",creator:v.storeName||v.name,handle:`@${v.slug}`,image:p.image||"",description:p.description||"Approved maker listing.",badge:"Approved maker",vendorSlug:v.slug,productId:p._id||`${v._id}-${i}`}))),[vendors]);
+ const items=useMemo(()=>[...vendorItems,...examples.map((x,i)=>({...x,creator:"Zvertex3D",handle:"@zvertex3d",badge:"Sample reference",productId:`sample-${i}`}))],[vendorItems]);
+ const filtered=items.filter(x=>(category==="All Categories"||x.category===category)&&(`${x.name} ${x.category} ${x.description} ${x.creator}`).toLowerCase().includes(query.toLowerCase()));
+ const sorted=[...filtered].sort((a,b)=>sort==="A–Z"?a.name.localeCompare(b.name):sort==="Z–A"?b.name.localeCompare(a.name):0);
+ const request=()=>{window.location.href="/configure"};
+ return <section className="marketplace-page zv-marketplace">
+  <header className="zv-market-header"><Link to="/" className="zv-market-brand"><img src="/zvertex-logo.png" alt="Zvertex3D"/><span><strong>Zvertex3D</strong><small>Manufacturing & Innovation</small></span></Link><nav><Link to="/solutions/industrial-engineering">Industries</Link><Link to="/#manufacturing-routes">Capabilities</Link><Link to="/#applications">Applications</Link><Link className="active" to="/marketplace">Marketplace</Link><Link to="/future-projects">Future Projects</Link><Link to="/login">Login</Link></nav><Link to="/configure" className="zv-market-header-cta">Get a quote <ArrowRight size={15}/></Link></header>
+  <div className="zv-market-hero"><div className="zv-market-hero-copy"><span className="zv-market-eyebrow">ZVERTEX3D · MANUFACTURING MARKETPLACE</span><h1>From a single prototype<br/><em>to a production-ready part.</em></h1><p>Explore engineering samples, manufactured components and hybrid production options. Share a drawing, 3D file or idea — we’ll help identify the right process, material and production route.</p><div className="zv-market-actions"><Link className="button primary" to="/configure">Request a custom part <ArrowRight size={16}/></Link><a className="zv-market-secondary" href="#capabilities">Explore capabilities</a></div><div className="zv-market-proof"><span><Factory/> Industrial applications</span><span><Layers/> Multi-process manufacturing</span><span><PackageCheck/> Prototype to batch</span></div></div><div className="zv-market-hero-image"><img src="/showcase/hero-metal-additive.jpg" alt="Metal additive manufacturing component in a precision production environment"/><div className="zv-image-caption">Additive + conventional manufacturing</div></div></div>
+  <section className="zv-market-capabilities" id="capabilities"><div className="zv-section-heading"><div><span className="zv-market-eyebrow">MANUFACTURING CAPABILITIES</span><h2>One engineering brief. Multiple ways to manufacture.</h2><p>We select the process around geometry, material, performance, quantity and budget. Specialist processes are coordinated through the right production partners where required.</p></div><Link to="/capabilities">View all capabilities <ArrowRight size={16}/></Link></div><div className="zv-capability-grid">{capabilities.map((c,i)=><article className="zv-capability-card" key={c.name}><div className="zv-capability-photo"><img src={c.image} alt={`${c.name} manufacturing process`} loading="lazy"/><span>0{i+1}</span></div><div className="zv-capability-body"><small>{c.group}</small><h3>{c.name}</h3><p>{c.detail}</p><div className="zv-material-tags">{c.tags}</div><button onClick={request}>Discuss this process <ArrowRight size={14}/></button></div></article>)}</div></section>
+  <div className="zv-market-workflow"><div><span className="zv-market-eyebrow">HOW IT WORKS</span><h2>Choose a route that fits the job.</h2></div><div className="zv-workflow-steps"><div><b>01</b><strong>Share your requirement</strong><p>Upload CAD, drawing, reference photo or explain the part.</p></div><div><b>02</b><strong>Engineering review</strong><p>We assess fit, material, process, finish and quantity.</p></div><div><b>03</b><strong>Manufacture & deliver</strong><p>Approve the quote and production plan before work begins.</p></div></div></div>
+  <div className="zv-market-catalog"><aside className="zv-catalog-sidebar"><div className="zv-catalog-intro"><span className="zv-market-eyebrow">BROWSE BY APPLICATION</span><h2>Explore the catalogue</h2><p>Examples and reference work to help you describe what you need.</p></div><button className="zv-custom-part" onClick={request}><Box size={20}/> Request a custom part <ArrowRight size={15}/></button><button className={`zv-category-button ${category==="All Categories"?"active":""}`} onClick={()=>setCategory("All Categories")}>All categories</button>{categoryGroups.map(g=><div className="zv-category-group" key={g.name}><button className={`zv-category-button ${category===g.name?"active":""}`} onClick={()=>setCategory(category===g.name?"All Categories":g.name)}>{g.name}<ChevronDown size={15}/></button>{expanded[g.name]&&<div className="zv-subcategory-list">{g.subs.map(s=><button key={s} onClick={()=>{setQuery(s);setCategory("All Categories")}}>{s}</button>)}</div>}</div>)}<div className="zv-maker-callout"><Store size={20}/><strong>Manufacturing partners</strong><p>Are you a maker or specialist manufacturer? Apply to join the Zvertex network.</p><Link to="/vendor/register">Become a partner <ArrowRight size={14}/></Link></div></aside>
+  <div className="zv-catalog-results"><div className="zv-catalog-heading"><div><span className="zv-market-eyebrow">SAMPLE WORK & PRODUCTS</span><h2>{category==="All Categories"?"Explore sample work":category}</h2><p>Reference photographs illustrate possible applications. They are not claims of completed customer orders or downloadable CAD files.</p></div><div className="zv-catalog-controls"><label className="zv-catalog-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search parts, products, applications…"/></label><select value={sort} onChange={e=>setSort(e.target.value)}><option>Featured</option><option>A–Z</option><option>Z–A</option></select></div></div><div className="zv-catalog-chips"><button className={category==="All Categories"?"selected":""} onClick={()=>setCategory("All Categories")}>All work</button><button className={category==="Industrial & Engineering"?"selected":""} onClick={()=>setCategory("Industrial & Engineering")}>Engineering</button><button className={category==="Metal Manufacturing"?"selected":""} onClick={()=>setCategory("Metal Manufacturing")}>Metal</button><button className={category==="Healthcare"?"selected":""} onClick={()=>setCategory("Healthcare")}>Healthcare</button><span>{sorted.length} references & listings</span></div><div className="zv-product-grid">{sorted.map((item,i)=><article className="zv-product-card" key={item.productId||i}><Link to={item.vendorSlug?`/store/${item.vendorSlug}`:"/configure"} className="zv-product-photo">{item.image?<img src={item.image} alt={item.name} loading="lazy"/>:<div className="zv-no-product-image"><Box/><span>Maker image pending</span></div>}<span className="zv-product-badge"><FileBox size={12}/>{item.badge||"Approved maker"}</span></Link><div className="zv-product-info"><small>{item.category}</small><h3>{item.name}</h3><p>{item.description}</p><div className="zv-product-actions"><button title="Like" className={liked.includes(item.name)?"active":""} onClick={()=>setLiked(a=>a.includes(item.name)?a.filter(n=>n!==item.name):[...a,item.name])}><Heart size={17}/><span>{liked.includes(item.name)?1:0}</span></button><button onClick={request}><Send size={15}/> Request</button><button title="Save" className={saved.includes(item.name)?"active":""} onClick={()=>setSaved(a=>a.includes(item.name)?a.filter(n=>n!==item.name):[...a,item.name])}><Bookmark size={17}/></button></div></div></article>)}{sorted.length===0&&<div className="zv-empty-results"><Box size={32}/><h3>No matching items</h3><p>Try a different search or clear the category filter.</p><button onClick={()=>{setQuery("");setCategory("All Categories")}}>Clear filters</button></div>}</div><div className="zv-catalog-footer"><div><h3>Have a drawing, CAD file or a manufacturing challenge?</h3><p>Tell us the application and quantity. We’ll help identify a practical production route.</p></div><Link className="button primary" to="/configure">Start an enquiry <ArrowRight size={16}/></Link></div></div></div>
+  <footer className="zv-market-footer"><div><strong>Zvertex3D</strong><span>Manufacturing & Innovation</span></div><a href="mailto:info@zvertex3d.com">info@zvertex3d.com</a><a href="tel:+917671002824">+91 76710 02824</a><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=8JH8%2BGFR%2C%20IPM%20Blood%20Bank%20Colony%2C%20Hayathnagar_Khalsa%2C%20Hyderabad%2C%20Telangana%20501505">8JH8+GFR, IPM Blood Bank Colony, Hayathnagar_Khalsa, Hyderabad, Telangana 501505 · View map</a><Link to="/configure">Start a project <ArrowRight size={14}/></Link></footer>
+ </section>
 }

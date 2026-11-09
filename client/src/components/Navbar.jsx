@@ -1,33 +1,15 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-<<<<<<< HEAD
-import { ArrowUpRight, Menu, X, LogIn, Store } from "lucide-react";
-=======
-<<<<<<< HEAD
-import { ArrowUpRight, Menu, X, LogIn, Store } from "lucide-react";
-=======
-<<<<<<< HEAD
-import { ArrowUpRight, Menu, X, LogIn, Store } from "lucide-react";
-=======
-<<<<<<< HEAD
-import { ArrowUpRight, Menu, X, LogIn, Store } from "lucide-react";
-=======
-<<<<<<< HEAD
-import { ArrowUpRight, Menu, X, LogIn, Store } from "lucide-react";
-=======
-<<<<<<< HEAD
-import { ArrowUpRight, Menu, X, LogIn, Store } from "lucide-react";
-=======
-import { ArrowUpRight, Menu, X, LogIn, Store, Rocket } from "lucide-react";
->>>>>>> 6749823fb1f85adf6e3b7e3523847c8ec5eea842
->>>>>>> 5fe4c532631c49952bf7e16bbac69a863f154676
->>>>>>> f5f7d408740acf640b490ad955179b89f222a19c
->>>>>>> 0e9e6f07bd68a8be2c5da3b5054c33dec9b12c54
->>>>>>> 9b96cf9f299962791c8d548b0cb442523367cf3e
->>>>>>> f2aa0d2e297eb80274c31a6f3044e877e939dab5
+import { Menu, X, LogIn, Bot, ArrowUpRight, UploadCloud } from "lucide-react";
 import { useState } from "react";
+import Button from "@mui/material/Button";
+
 export default function Navbar(){
- const [open,setOpen]=useState(false); const navigate=useNavigate(); const token=localStorage.getItem("zv_token");
- const logout=()=>{localStorage.removeItem("zv_token");localStorage.removeItem("zv_user");navigate("/");setOpen(false)};
- const links=[["Marketplace","/marketplace"],["How it works","/#how-it-works"],["For vendors","/vendor/register"],["Future Projects","/future-projects"]];
- return <header className="nav-wrap"><nav className="nav container"><Link className="brand" to="/" onClick={()=>setOpen(false)}><img className="brand-logo" src="/zvertex-logo.png" alt="Zvertex3D"/></Link><div className={`nav-links ${open?"is-open":""}`}>{links.map(([label,href])=>href.startsWith("/#")?<a key={label} href={href} onClick={()=>setOpen(false)}>{label}</a>:<NavLink key={label} to={href} onClick={()=>setOpen(false)}>{label}</NavLink>)}{token?<><NavLink to="/vendor/dashboard" onClick={()=>setOpen(false)}><Store size={15}/> Dashboard</NavLink><button className="nav-logout" onClick={logout}>Log out</button></>:<NavLink to="/login" onClick={()=>setOpen(false)}><LogIn size={15}/> Sign in</NavLink>}<Link className="nav-cta" to="/configure" onClick={()=>setOpen(false)}>Start a print <ArrowUpRight size={16}/></Link></div><button className="mobile-menu" onClick={()=>setOpen(v=>!v)} aria-label="Menu">{open?<X/>:<Menu/>}</button></nav></header>;
+  const [open,setOpen]=useState(false); const navigate=useNavigate();
+  const token=localStorage.getItem("zv_token");
+  const logout=()=>{localStorage.removeItem("zv_token");localStorage.removeItem("zv_user");navigate("/");setOpen(false)};
+  const links=[["Industries","/#who-are-you"],["Capabilities","/#capabilities"],["Applications","/#applications"],["3D Printing Hub","/configure"],["Marketplace","/marketplace"],["Future Projects","/future-projects"]];
+  return <header className="nav-wrap site-nav-wrap corporate-nav">
+    <div className="corporate-topline"><div className="container corporate-topline-inner"><span>MANUFACTURING & INNOVATION</span><div><a href="mailto:info@zvertex3d.com">info@zvertex3d.com</a><span className="topline-separator">·</span><a href="tel:+917671002824">+91 76710 02824</a></div></div></div>
+    <nav className="nav site-main-nav corporate-main-nav container"><Link className="brand" to="/" onClick={()=>setOpen(false)}><img className="nav-uploaded-logo" src="/brand/zvertex-wordmark.jpg" alt="Zvertex3D — Manufacturing & Innovation"/></Link><div className={`nav-links corporate-nav-links ${open?"is-open":""}`}>{links.map(([label,href])=><NavLink key={label} to={href} onClick={()=>setOpen(false)}>{label==="Future Projects"&&<Bot size={14}/>} {label}</NavLink>)}{token?<><NavLink to="/vendor/dashboard" onClick={()=>setOpen(false)}>Dashboard</NavLink><button className="nav-text-button" onClick={logout}>Log out</button></>:<NavLink to="/login" onClick={()=>setOpen(false)}><LogIn size={15}/> Login</NavLink>}<Button component={Link} to="/configure" onClick={()=>setOpen(false)} className="nav-cta" variant="contained" size="medium" startIcon={<UploadCloud size={16}/>} endIcon={<ArrowUpRight size={14}/>}>Get a quote</Button></div><button className="mobile-menu" onClick={()=>setOpen(v=>!v)} aria-label="Toggle navigation" aria-expanded={open}>{open?<X/>:<Menu/>}</button></nav>
+  </header>
 }

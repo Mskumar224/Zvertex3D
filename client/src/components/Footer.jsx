@@ -1,37 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-
-export default function Footer() {
-  return (
-    <footer className="footer">
-      <div className="container footer-grid">
-        <div>
-          <div className="brand footer-brand"><img className="brand-logo" src="/zvertex-logo.png" alt="Zvertex3D" /></div>
-          <p className="muted footer-copy">Digital manufacturing for prototypes, custom products and production-ready parts. Serving India and the USA.</p>
-        </div>
-        <div>
-          <h4>Platform</h4>
-          <Link to="/configure">Create a model</Link>
-          <Link to="/marketplace">Marketplace</Link><Link to="/future-projects">Future Projects</Link>
-          <Link to="/vendor/register">Become a vendor</Link>
-        </div>
-        <div>
-          <h4>Company</h4>
-          <a href="#how-it-works">How it works</a>
-          <Link to="/login">Account</Link>
-          <Link to="/admin/login">Admin</Link>
-        </div>
-        <div>
-          <h4>Contact</h4>
-          <a href="mailto:zvertex3d@gmail.com"><Mail size={15}/> zvertex3d@gmail.com</a>
-          <a href="tel:+918639684322"><Phone size={15}/> +91 86396 84322</a>
-          <span><MapPin size={15}/> Hyderabad · India</span>
-        </div>
-      </div>
-      <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Zvertex3D. All rights reserved.</span>
-        <span>Built for makers, brands & manufacturers.</span>
-      </div>
-    </footer>
-  );
-}
+import { Mail, MapPin, Phone, ArrowUpRight, Bot } from "lucide-react";
+import Button from "@mui/material/Button";
+export default function Footer(){return <footer className="footer corporate-footer"><div className="container"><div className="footer-topline"><div><div className="footer-brand-lockup"><img src="/zvertex-logo.png" alt="Zvertex3D"/><span>MANUFACTURING<br/> & INNOVATION</span></div><p className="muted footer-copy">Engineering-led additive and hybrid manufacturing, functional components, rapid tooling and product development from Hyderabad, India.</p></div><div className="footer-cta"><span>Have a part to make?</span><Button component={Link} to="/configure" className="button primary" variant="contained" endIcon={<ArrowUpRight size={16}/>}>Discuss your requirement</Button></div></div><div className="footer-grid corporate-footer-grid"><div><h4>Capabilities</h4><Link to="/#manufacturing-routes">3D printing technologies</Link><Link to="/#manufacturing-routes">Hybrid manufacturing</Link><Link to="/#capabilities">Functional components</Link><Link to="/#who-are-you">Industries & applications</Link><Link to="/marketplace">Product catalogue</Link></div><div><h4>Explore</h4><Link to="/#film-production">Film production props</Link><Link to="/future-projects"><Bot size={14}/> Future projects</Link><Link to="/vendor/register">Partner with us</Link><Link to="/company">About Zvertex</Link></div><div><h4>Contact</h4><a href="mailto:info@zvertex3d.com"><Mail size={15}/> info@zvertex3d.com</a><a href="tel:+917671002824"><Phone size={15}/> +91 76710 02824</a><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=8JH8%2BGFR%2C%20IPM%20Blood%20Bank%20Colony%2C%20Hayathnagar_Khalsa%2C%20Hyderabad%2C%20Telangana%20501505"><MapPin size={15}/> 8JH8+GFR, IPM Blood Bank Colony, Hayathnagar_Khalsa, Hyderabad, Telangana 501505</a></div></div><div className="footer-map-section"><div className="footer-map-heading"><h4>Find our office</h4><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=8JH8%2BGFR%2C%20IPM%20Blood%20Bank%20Colony%2C%20Hayathnagar_Khalsa%2C%20Hyderabad%2C%20Telangana%20501505">Open directions <ArrowUpRight size={14}/></a></div><iframe title="Zvertex Private Limited office location map" src="https://www.google.com/maps?q=8JH8%2BGFR%2C%20IPM%20Blood%20Bank%20Colony%2C%20Hayathnagar_Khalsa%2C%20Hyderabad%2C%20Telangana%20501505&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen></iframe></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Zvertex Private Limited. All rights reserved.</span><span>Driven by technology. Built to scale.</span></div></div></footer>}

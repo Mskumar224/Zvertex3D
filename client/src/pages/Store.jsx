@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, CheckCircle2, MapPin, Package, ShieldCheck, Star } from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, Package, ShieldCheck, Star, ExternalLink, FileBox } from "lucide-react";
 import { getStore } from "../services/api";
 
 export default function Store() {
@@ -18,7 +18,7 @@ export default function Store() {
     </div></div>
     <div className="container store-content">
       <div><div className="section-heading"><div><div className="eyebrow">STORE</div><h2>Products & capabilities</h2></div></div>
-        <div className="product-grid">{(vendor.products||[]).map(p=><div className="product-card" key={p._id}><div className="product-image">{p.image?<img src={p.image} alt={p.name}/>:<Package size={36}/>}</div><div className="product-body"><h3>{p.name}</h3><p>{p.description}</p><strong>From ₹{Number(p.price||0).toLocaleString("en-IN")}</strong></div></div>)}</div>
+        <div className="product-grid">{(vendor.products||[]).map(p=><div className="product-card" key={p._id}><div className="product-image">{p.image?<img src={p.image} alt={p.name}/>:<Package size={36}/>}</div><div className="product-body"><span className="product-category-label">{p.category||"Manufacturing & 3D models"}</span><h3>{p.name}</h3><p>{p.description}</p>{p.price!==undefined&&p.price!==null&&p.price!==""&&<strong>From ₹{Number(p.price||0).toLocaleString("en-IN")}</strong>}<div className="store-product-links">{p.fileTypes&&<span><FileBox size={13}/>{p.fileTypes}</span>}{p.modelUrl&&<a href={p.modelUrl} target="_blank" rel="noreferrer">Model files <ExternalLink size={13}/></a>}{p.productUrl&&<a href={p.productUrl} target="_blank" rel="noreferrer">Product details <ExternalLink size={13}/></a>}</div></div></div>)}</div>
         {!vendor.products?.length && <div className="empty-card">This vendor is setting up their product catalog.</div>}
       </div>
       <aside className="store-side"><h3>Why buy here?</h3><span><CheckCircle2/> Zvertex3D approved</span><span><CheckCircle2/> Custom manufacturing</span><span><CheckCircle2/> Direct vendor communication</span><Link className="button primary full" to="/configure">Start a custom job <ArrowRight size={17}/></Link></aside>
