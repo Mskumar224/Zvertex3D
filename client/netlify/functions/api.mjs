@@ -98,6 +98,7 @@ export const handler = async e => {
       estimatedPrice: o.estimated_price
     });
 
+    const vendorOrder = o => ({_id:o.id,orderNumber:o.confirmed_order_number,status:o.status,configuration:Object.fromEntries(['process','material','color','finish','width','depth','height','quantity','purpose'].map(k=>[k,o.configuration?.[k]||''])),production_brief:o.production_brief||''});
     const auth = async () => {
       if (!token) fail(401, 'Sign in required');
 
@@ -261,7 +262,7 @@ export const handler = async e => {
             slug: randomUUID(),
             phone: required(b.phone, 50),
             city: text(b.city),
-        business_address: text(b.business_address, 500),
+        business_address: required(b.business_address, 500),
             tagline: text(b.tagline),
             description: text(b.description, 5000)
           }
@@ -414,6 +415,7 @@ export const handler = async e => {
         configuration.file_name = text(b.file.name, 200);
       }
 
+      if(f.preferred_vendor_id){const [preferred]=await db('vendors?id=eq.'+id(f.preferred_vendor_id)+'&status=eq.approved');if(!preferred?.business_address)fail(400,'Choose an eligible partner');configuration.preferred_vendor_id=preferred.id;}
       const number = 'ZV-' + randomUUID();
 
       const [saved] = await db('orders', {
@@ -441,7 +443,7 @@ export const handler = async e => {
     else if (p === '/vendors' && m === 'GET') {
       out = (
         await db(
-          'vendors?status=eq.approved&select=id,store_name,name,city,slug,tagline,description,status,featured,rating,products,business_address'
+          'vendors?status=eq.approved&business_address=not.is.null&business_address=neq.&select=id,store_name,name,city,slug,tagline,description,status,featured,rating,products,business_address'
         )
       ).map(shape);
     }
@@ -453,7 +455,7 @@ export const handler = async e => {
       m === 'GET'
     ) {
       const [v] = await db(
-        'vendors?status=eq.approved&slug=eq.' +
+        'vendors?status=eq.approved&business_address=not.is.null&business_address=neq.&slug=eq.' +
           encodeURIComponent(p.split('/').pop()) +
           '&select=id,store_name,name,city,slug,tagline,description,status,featured,rating,products,business_address'
       );
@@ -490,6 +492,7 @@ export const handler = async e => {
 
       if (action === 'status' && b.status === 'approved') {
         const [candidate] = await db('vendors?id=eq.' + id(v));
+        if (!candidate?.business_address?.trim()) fail(409,'Business address required');
         if (!candidate?.auth_user_id) fail(409,'Vendor account is not linked');
         const account = await call('/auth/v1/admin/users/' + candidate.auth_user_id);
         if (!account.email_confirmed_at) fail(409,'Verify vendor email before approval');
@@ -537,7 +540,7 @@ export const handler = async e => {
         store_name: required(b.storeName, 120),
         tagline: text(b.tagline),
         city: text(b.city),
-        business_address: text(b.business_address, 500),
+        business_address: required(b.business_address, 500),
         phone: text(b.phone),
         description: text(b.description, 5000),
         products: Array.isArray(b.products)
@@ -566,9 +569,9 @@ export const handler = async e => {
               await db(
                 'orders?vendor_id=eq.' +
                   v.id +
-                  '&confirmed_order_number=not.is.null&select=id,order_number,quotation_number,confirmed_order_number,status,estimated_price,configuration'
+                  '&confirmed_order_number=not.is.null&select=id,order_number,quotation_number,confirmed_order_number,status,configuration,production_brief'
               )
-            ).map(order)
+            ).map(vendorOrder)
           : [];
     }
 
@@ -585,11 +588,8 @@ export const handler = async e => {
       }
 
       const prev = {
-        accepted: 'requested',
-        cancelled: 'requested',
         in_production: 'accepted',
-        shipped: 'in_production',
-        completed: 'shipped'
+        shipped: 'in_production'
       }[b.status];
 
       if (!prev) fail(400, 'Invalid status');
@@ -613,13 +613,14 @@ export const handler = async e => {
         fail(409, 'Order state changed');
       }
 
-      out = order(rows[0]);
+      out = vendorOrder(rows[0]);
       await Promise.all([
-        notify(out.customer?.email, 'Zvertex3D order update', 'Order ' + out.orderNumber + ' status: ' + out.status),
+        notify(rows[0].customer?.email, 'Zvertex3D order update', 'Order ' + out.orderNumber + ' status: ' + out.status),
         alertAdmin('Zvertex3D order update', 'Order ' + out.orderNumber + ' status: ' + out.status)
       ]);
     }
 
+    else if (/^\/orders\/vendor\/[^/]+\/issue$/.test(p)&&m==='PATCH'){const v=await partner();if(v.status!=='approved')fail(403,'Approval required');const [o]=await db('orders?id=eq.'+id(p.split('/')[3])+'&vendor_id=eq.'+v.id);if(!o||['cancelled','completed'].includes(o.status))fail(404,'Active order not found');await alertAdmin('Production issue','Vendor '+v.store_name+' reported an issue for '+o.confirmed_order_number);out={ok:true};}
     // SUPER ADMIN ORDERS
 
     else if (p === '/admin/orders' && m === 'GET') {
@@ -663,13 +664,17 @@ export const handler = async e => {
     }
     else if (/^\/admin\/orders\/[^/]+$/.test(p) && m === 'PATCH') {
       await admin();
-      const vendor = id(b.vendor_id);
-      const [assignedVendor] = await db('vendors?id=eq.' + vendor + '&status=eq.approved');
-      if (!assignedVendor) fail(400,'Approved vendor required');
-      const [saved] = await db('orders?id=eq.'+id(p.split('/').pop())+'&status=eq.requested&confirmed_order_number=not.is.null&vendor_id=is.null',{method:'PATCH',body:{vendor_id:vendor}});
-      if (!saved) fail(409,'Confirmed unassigned order required');
-      out=order(saved);
-      await notify(assignedVendor.email,'New Zvertex3D order assignment','Order '+out.orderNumber+' has been assigned to you. Sign in to your dashboard.');
+      const oid=id(p.split('/').pop());
+      const [current]=await db('orders?id=eq.'+oid);
+      if(!current||['completed','cancelled'].includes(current.status))fail(409,'Order closed');
+      const filter='orders?id=eq.'+oid+'&status=eq.'+current.status+'&vendor_id='+(current.vendor_id?'eq.'+current.vendor_id:'is.null');
+      let patch, assignedVendor;
+      if(b.action==='cancel')patch={status:'cancelled'};
+      else if(b.action==='complete'&&current.status==='shipped')patch={status:'completed'};
+      else {const vendor=id(b.vendor_id);[assignedVendor]=await db('vendors?id=eq.'+vendor+'&status=eq.approved');if(!assignedVendor?.business_address||!current.confirmed_order_number)fail(400,'Confirmed order and located approved vendor required');patch={vendor_id:vendor,status:'accepted',production_brief:required(b.production_brief,5000),assignment_history:[...(current.assignment_history||[]),{from:current.vendor_id,to:vendor,at:new Date().toISOString()}]};}
+      const [saved]=await db(filter,{method:'PATCH',body:patch});if(!saved)fail(409,'Order changed');out=order(saved);
+      if(assignedVendor)await notify(assignedVendor.email,'New Zvertex3D order assignment','Order '+out.orderNumber+' has been assigned. Sign in to your dashboard.');
+      else await notify(saved.customer?.email,'Zvertex3D order update','Order '+out.orderNumber+' status: '+out.status);
     }
 
     else {
