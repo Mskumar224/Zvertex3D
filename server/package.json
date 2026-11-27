@@ -1,6 +1,6 @@
 {
   "name": "zvertex3d-api",
-  "version": "2.5.1",
+  "version": "4.0.0-rc.1",
   "private": true,
   "main": "server.js",
   "scripts": {

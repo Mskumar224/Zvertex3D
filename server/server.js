@@ -61,7 +61,7 @@ app.use((err, req, res, next) => {
   console.error(err);
   const status = Number(err.status || err.statusCode) || 500;
   const message = process.env.NODE_ENV === 'production'
-    ? (status >= 400 && status < 500 ? (err.message || 'Request failed.') : 'We got you — our team will reach you soon.')
+    ? (status >= 400 && status < 500 ? (err.message || 'Request failed.') : 'The request could not be completed. Please try again or contact support.')
     : (err.message || 'Server error.');
   res.status(status).json({ message });
 });

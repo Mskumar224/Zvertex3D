@@ -14,7 +14,7 @@ export default function Store() {
   return <section className="store-page">
     <div className="store-hero"><div className="container store-hero-inner">
       <div className="store-logo"><img src="/zvertex-logo.png" alt="Zvertex3D" /></div>
-      <div><div className="eyebrow">VERIFIED ZVERTEX3D VENDOR</div><h1>{vendor.storeName || vendor.name}</h1><p>{vendor.tagline}</p><div className="store-meta"><span><MapPin size={14}/> {vendor.city || "India"}</span><span><Star size={14}/> {vendor.rating?.toFixed?.(1)||"5.0"} rating</span><span><ShieldCheck size={14}/> Approved maker</span></div></div>
+      <div><div className="eyebrow">VERIFIED ZVERTEX3D VENDOR</div><h1>{vendor.storeName || vendor.name}</h1><p>{vendor.tagline}</p><div className="store-meta"><span><MapPin size={14}/> {vendor.city || "India"}</span><span><ShieldCheck size={14}/> Approved maker</span></div></div>
     </div></div>
     <div className="container store-content">
       <div><div className="section-heading"><div><div className="eyebrow">STORE</div><h2>Products & capabilities</h2></div></div>

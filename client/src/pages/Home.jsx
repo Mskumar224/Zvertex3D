@@ -1,3 +1,5 @@
+import { processGroups, materialGroups, hybridRoutes } from '../data/manufacturing.mjs';
+import Configure from "./Configure";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, Check, Factory, Mail, MapPin, Phone, UploadCloud, Wrench,
@@ -33,12 +35,13 @@ const propServices = ["Character busts, heads and display sculptures", "Creature
 export default function Home() {
   return (
     <div className="zv-corporate-home zv-manufacturing-home">
+      <Configure compact/>
       <section className="zv-hero zv-manufacturing-hero">
         <div className="container zv-hero-grid">
           <div className="zv-hero-copy">
             <div className="zv-eyebrow"><span /> ZVERTEX PRIVATE LIMITED · HYDERABAD, INDIA</div>
             <h1>One engineering partner. <em>Multiple manufacturing routes.</em></h1>
-            <p className="zv-hero-lead">Zvertex helps businesses turn product ideas, CAD files, drawings and physical-part requirements into manufacturable components. We combine 3D printing with machining, moulding, metal fabrication and production methods to find the right route for each project.</p>
+            <p className="zv-hero-lead">Zvertex3D helps businesses turn product ideas, CAD files, drawings and physical-part requirements into manufacturable components. We combine 3D printing with machining, moulding, metal fabrication and production methods to find the right route for each project.</p>
             <div className="zv-hero-actions">
               <Link className="zv-button zv-button-primary" to="/configure"><UploadCloud size={18}/> Discuss a requirement</Link>
               <a className="zv-button zv-button-secondary" href="#manufacturing-routes">Explore our capabilities <ArrowRight size={17}/></a>
@@ -90,6 +93,7 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="zv-section" id="manufacturing-catalog"><div className="container"><div className="zv-section-heading"><div><div className="zv-kicker">ONE PLATFORM · MULTIPLE PROCESSES</div><h2>Explore the manufacturing ecosystem.</h2></div><p>FDM is our in-house capability. All other processes and materials are subject to engineering review and partner availability.</p></div><div className="zv-why-grid">{Object.entries(processGroups).map(([group,items])=><article key={group}><h3>{group}</h3><p>{items.join(' · ')}</p></article>)}</div><h2>Material possibilities</h2><div className="zv-why-grid">{Object.entries(materialGroups).map(([group,items])=><article key={group}><h3>{group}</h3><p>{items.join(' · ')}</p></article>)}</div><h2>Hybrid manufacturing pathways</h2><div className="zv-why-grid">{hybridRoutes.map(([name,route])=><article key={name}><h3>{name}</h3><p>{route}</p></article>)}</div><Link className="zv-button zv-button-primary" to="/configure">Configure your project</Link></div></section>
       <section className="zv-film-section" id="film-production">
         <div className="container zv-film-grid">
           <div className="zv-film-photo"><img src="/showcase/cap-film-props.jpg" alt="Large 3D printed mech sculpture being assembled in a workshop, representative of production prop fabrication" loading="lazy"/><span>FILM · OTT · THEATRE · DISPLAY</span></div>

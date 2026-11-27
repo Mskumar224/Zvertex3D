@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import { Check, Eye, ShieldAlert, Store, ToggleLeft, ToggleRight } from "lucide-react";
 import { getAdminVendors, setVendorFeatured, setVendorStatus } from "../services/api";
+import API from "../services/api";
 import { Link } from "react-router-dom";
 
 export default function AdminDashboard(){
-  const [vendors,setVendors]=useState([]);
-  const load=()=>getAdminVendors().then(r=>setVendors(r.data)).catch(e=>alert(e.response?.data?.message||"Admin access required."));
-  useEffect(load,[]);
-  const status=async(id,status)=>{await setVendorStatus(id,{status});load()};
-  const feature=async(v)=>{await setVendorFeatured(v._id,!v.featured);load()};
+  const [error,setError]=useState("");const [vendors,setVendors]=useState([]);const [orders,setOrders]=useState([]);const [selection,setSelection]=useState({});const loadOrders=()=>API.get("/admin/orders").then(r=>setOrders(r.data)).catch(()=>setError("Order access unavailable."));
+  const load=()=>getAdminVendors().then(r=>{setVendors(r.data);setError("")}).catch(e=>setError(e.response?.data?.message||"Admin access unavailable."));
+  useEffect(()=>{load();loadOrders()},[]);
+  const status=async(id,status)=>{try{await setVendorStatus(id,{status});load()}catch(e){setError("Status update could not be confirmed.")}};
+  const feature=async(v)=>{try{await setVendorFeatured(v._id,!v.featured);load()}catch(e){setError("Feature update could not be confirmed.")}};
   return <section className="dashboard-page"><div className="container">
     <div className="dashboard-head"><div><div className="eyebrow">SUPER ADMIN</div><h1>Vendor control center.</h1><p className="muted">Approve, suspend, feature and review every vendor storefront.</p></div><div className="admin-badge"><ShieldAlert size={16}/> Protected</div></div>
-    <div className="admin-table card"><div className="card-head"><h3><Store/> Vendor applications</h3><span className="badge">{vendors.length}</span></div>
-      {vendors.map(v=><div className="vendor-row" key={v._id}><div className="vendor-avatar small">{(v.storeName||v.name).slice(0,1)}</div><div className="vendor-row-main"><strong>{v.storeName}</strong><span>{v.name} · {v.email} · {v.city||"—"}</span></div><span className={`status ${v.status}`}>{v.status}</span><span className={`status ${v.featured?"featured-status":""}`}>{v.featured?"Featured":"Standard"}</span><div className="row-actions"><Link to={`/store/${v.slug}`} target="_blank" className="icon-btn"><Eye size={15}/></Link>{v.status!=="approved"&&<button className="button small" onClick={()=>status(v._id,"approved")}><Check size={14}/> Approve</button>}{v.status==="approved"&&<button className="icon-btn" onClick={()=>status(v._id,"suspended")}><ToggleRight size={17}/></button>}{v.status==="suspended"&&<button className="icon-btn" onClick={()=>status(v._id,"approved")}><ToggleLeft size={17}/></button>}<button className="button small ghost" onClick={()=>feature(v)}>{v.featured?"Unfeature":"Feature"}</button></div></div>)}
-      {!vendors.length&&<div className="empty-card">No vendors found.</div>}
+    {error&&<div role="alert" className="form-notice">{error} <Link to="/admin/login">Admin sign in</Link></div>}<div className="admin-table card"><div className="card-head"><h3><Store/> Vendor applications</h3><span className="badge">{vendors.length}</span></div>
+      {vendors.map(v=><div className="vendor-row" key={v._id}><div className="vendor-avatar small">{(v.storeName||v.name).slice(0,1)}</div><div className="vendor-row-main"><strong>{v.storeName}</strong><span>{v.name} · {v.email} · {v.city||"—"}</span><details><summary>Review application details</summary><p style={{whiteSpace:"pre-wrap"}}>{v.description||"No capability details supplied."}</p></details></div><span className={`status ${v.status}`}>{v.status}</span><span className={`status ${v.featured?"featured-status":""}`}>{v.featured?"Featured":"Standard"}</span><div className="row-actions"><Link to={`/store/${v.slug}`} target="_blank" className="icon-btn"><Eye size={15}/></Link>{v.status!=="approved"&&<button className="button small" onClick={()=>status(v._id,"approved")}><Check size={14}/> Approve</button>}{v.status==="approved"&&<button className="icon-btn" onClick={()=>status(v._id,"suspended")}><ToggleRight size={17}/></button>}{v.status==="suspended"&&<button className="icon-btn" onClick={()=>status(v._id,"approved")}><ToggleLeft size={17}/></button>}<button className="button small ghost" onClick={()=>feature(v)}>{v.featured?"Unfeature":"Feature"}</button></div></div>)}
+      {!error&&!vendors.length&&<div className="empty-card">No vendors found.</div>}
     </div>
-  </div></section>;
+  <div className="card admin-table"><h3>Guest quotation requests</h3>{orders.map(o=><div className="vendor-row" key={o.id}><div className="vendor-row-main"><strong>{o.orderNumber} · {o.status}</strong><p>{o.customer?.name} · {o.customer?.email} · {o.customer?.phone}</p><p style={{whiteSpace:"pre-wrap"}}>{o.configuration?.message}</p><small>{o.configuration?.file_path||"No file"}</small></div><select value={selection[o.id]||o.vendor_id||""} onChange={e=>setSelection({...selection,[o.id]:e.target.value})}><option value="">Select vendor</option>{vendors.filter(v=>v.status==="approved").map(v=><option key={v.id} value={v.id}>{v.storeName}</option>)}</select><button disabled={!selection[o.id]||o.status!=="requested"} onClick={async()=>{try{await API.patch(`/admin/orders/${o.id}`,{vendor_id:selection[o.id]});loadOrders()}catch{setError("Assignment failed")}}}>Assign</button></div>)}</div></div></section>;
 }

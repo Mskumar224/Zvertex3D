@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const LOCAL_API_URL = "http://localhost:5000/api";
-const PRODUCTION_API_URL = "https://zvertex3d-api.onrender.com/api";
+const PRODUCTION_API_URL = "/api";
 const configuredApiUrl = (import.meta.env.VITE_API_URL || "").trim();
 const API_BASE_URL = configuredApiUrl || (import.meta.env.DEV ? LOCAL_API_URL : PRODUCTION_API_URL);
 
@@ -21,7 +21,7 @@ export const getVendors=(params={})=>API.get("/vendors",{params});
 export const getStore=slug=>API.get(`/vendors/store/${slug}`);
 export const updateVendor=(id,data)=>API.patch(`/vendors/${id}`,data);
 export const convertImageToStl=(file,options)=>{const body=new FormData();body.append("image",file);Object.entries(options||{}).forEach(([k,v])=>body.append(k,v));return API.post("/models/heightmap",body);};
-export const submitQuoteRequest=({file,form,estimate,industry,previewGenerated})=>{const body=new FormData();body.append("file",file);body.append("estimate",estimate);body.append("industry",industry||"");body.append("previewGenerated",String(!!previewGenerated));Object.entries(form||{}).forEach(([k,v])=>body.append(k,v));return API.post("/leads/quote",body);};
+export const submitQuoteRequest=async({file,form})=>{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)});return API.post('/leads/quote',{form,file:{name:file.name,data}})};
 export const getAsset=id=>API.get(`/models/${id}`);
 export const placeOrder=data=>API.post("/orders",data);
 export const getVendorOrders=()=>API.get("/orders/vendor");
@@ -31,3 +31,8 @@ export const setVendorFeatured=(id,featured)=>API.patch(`/admin/vendors/${id}/fe
 export default API;
 
 export const notifyWebsiteVisit=(data={})=>API.post("/leads/visit",data);
+
+export const getReconstructionStatus=()=>API.get('/models/reconstruction-status');
+export const reconstructImage=file=>{const body=new FormData();body.append('image',file);return API.post('/models/reconstruct',body,{responseType:'blob',timeout:115000});};
+
+export const updateVendorOrderStatus=(id,status)=>API.patch(`/orders/vendor/${id}/status`,{status});
