@@ -21,7 +21,8 @@ export const getVendors=(params={})=>API.get("/vendors",{params});
 export const getStore=slug=>API.get(`/vendors/store/${slug}`);
 export const updateVendor=(id,data)=>API.patch(`/vendors/${id}`,data);
 export const convertImageToStl=(file,options)=>{const body=new FormData();body.append("image",file);Object.entries(options||{}).forEach(([k,v])=>body.append(k,v));return API.post("/models/heightmap",body);};
-export const submitQuoteRequest=async({file,form})=>{const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)});return API.post('/leads/quote',{form,file:{name:file.name,data}})};
+const directUpload=async(file,kind)=>{const {data}=await API.post('/uploads/prepare',{kind,name:file.name,size:file.size});const body=new FormData();body.append('cacheControl','3600');body.append('',file);await axios.put(data.uploadUrl,body,{timeout:120000});return {path:data.path,name:file.name};};
+export const submitQuoteRequest=async({file,form})=>API.post('/leads/quote',{form,...(file?{upload:await directUpload(file,'guest')}:{})});
 export const getAsset=id=>API.get(`/models/${id}`);
 export const placeOrder=data=>API.post("/orders",data);
 export const getVendorOrders=()=>API.get("/orders/vendor");
@@ -36,3 +37,5 @@ export const getReconstructionStatus=()=>API.get('/models/reconstruction-status'
 export const reconstructImage=file=>{const body=new FormData();body.append('image',file);return API.post('/models/reconstruct',body,{responseType:'blob',timeout:115000});};
 
 export const updateVendorOrderStatus=(id,status)=>API.patch(`/orders/vendor/${id}/status`,{status});
+
+export const uploadCatalogImage=async file=>API.post("/vendor/catalog-publish",await directUpload(file,"catalog"));

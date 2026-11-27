@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation } from "react-router-dom";
+import ResetPassword from "./pages/ResetPassword";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -20,7 +21,7 @@ import Industry from "./pages/Industry";
 export default function App() {
   const location = useLocation();
   const isMarketplace = location.pathname === "/marketplace" || location.pathname.startsWith("/store/");
-  return <div className={`app-shell ${isMarketplace ? "marketplace-shell" : ""}`}>{!isMarketplace && <Navbar/>}<main className="main-content"><Routes>
-    <Route path="/" element={<Home/>}/><Route path="/company" element={<Home/>}/><Route path="/configure" element={<Configure/>}/><Route path="/marketplace" element={<Marketplace/>}/><Route path="/store/:slug" element={<Store/>}/><Route path="/future-projects" element={<FutureProjects/>}/><Route path="/solutions/:slug" element={<Industry/>}/><Route path="/vendor/register" element={<VendorRegister/>}/><Route path="/login" element={<Login/>}/><Route path="/signup" element={<Navigate to="/vendor/register" replace/>}/><Route path="/verify-email" element={<VerifyEmail/>}/><Route path="/vendor/dashboard" element={<VendorDashboard/>}/><Route path="/admin/login" element={<AdminLogin/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="*" element={<NotFound/>}/>
-  </Routes></main>{!isMarketplace && <Footer/>}</div>;
+  return <div className={`app-shell ${isMarketplace ? "marketplace-shell" : ""}`}><Navbar/><main className="main-content"><Routes>
+    <Route path="/" element={<Home/>}/><Route path="/company" element={<Home/>}/><Route path="/configure" element={<Configure/>}/><Route path="/marketplace" element={<Marketplace/>}/><Route path="/store/:slug" element={<Store/>}/><Route path="/future-projects" element={<FutureProjects/>}/><Route path="/solutions/:slug" element={<Industry/>}/><Route path="/vendor/register" element={<VendorRegister/>}/><Route path="/reset-password" element={<ResetPassword/>}/><Route path="/login" element={<Login/>}/><Route path="/signup" element={<Navigate to="/vendor/register" replace/>}/><Route path="/verify-email" element={<VerifyEmail/>}/><Route path="/vendor/dashboard" element={<VendorDashboard/>}/><Route path="/admin/login" element={<AdminLogin/>}/><Route path="/admin" element={<AdminDashboard/>}/><Route path="*" element={<NotFound/>}/>
+  </Routes></main><a className="business-whatsapp" href="https://wa.me/917671002824" target="_blank" rel="noopener noreferrer">WhatsApp support</a>{!isMarketplace && <Footer/>}</div>;
 }

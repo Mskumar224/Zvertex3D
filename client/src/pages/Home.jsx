@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { getVendors } from "../services/api";
 import { processGroups, materialGroups, hybridRoutes } from '../data/manufacturing.mjs';
 import Configure from "./Configure";
 import { Link } from "react-router-dom";
@@ -33,15 +35,17 @@ const whyUs = [
 const propServices = ["Character busts, heads and display sculptures", "Creature parts, masks, helmets and costume components", "Screen props, set dressing and scale models", "Detachable assemblies, fitment and internal mounting", "Texture, surface preparation, priming and paint-ready finishing", "Large-format parts split, joined and assembled"];
 
 export default function Home() {
+  const [partners,setPartners]=useState([]);
+  useEffect(()=>{getVendors().then(r=>setPartners((Array.isArray(r.data)?r.data:[]).filter(v=>v.status==="approved"&&v.slug).sort((a,b)=>Number(b.featured)-Number(a.featured)).slice(0,6))).catch(()=>{})},[]);
   return (
     <div className="zv-corporate-home zv-manufacturing-home">
-      <Configure compact/>
+
       <section className="zv-hero zv-manufacturing-hero">
         <div className="container zv-hero-grid">
           <div className="zv-hero-copy">
             <div className="zv-eyebrow"><span /> ZVERTEX PRIVATE LIMITED · HYDERABAD, INDIA</div>
-            <h1>One engineering partner. <em>Multiple manufacturing routes.</em></h1>
-            <p className="zv-hero-lead">Zvertex3D helps businesses turn product ideas, CAD files, drawings and physical-part requirements into manufacturable components. We combine 3D printing with machining, moulding, metal fabrication and production methods to find the right route for each project.</p>
+            <h1>Your vision. Our engineering. <em>Real products.</em></h1>
+            <p className="zv-hero-lead">From concept to production. In-house 3D printing, specialist machining, moulding and fabrication — one coordinated manufacturing partner.</p>
             <div className="zv-hero-actions">
               <Link className="zv-button zv-button-primary" to="/configure"><UploadCloud size={18}/> Discuss a requirement</Link>
               <a className="zv-button zv-button-secondary" href="#manufacturing-routes">Explore our capabilities <ArrowRight size={17}/></a>
@@ -60,23 +64,27 @@ export default function Home() {
         </div>
       </section>
 
+      {<section className="zv-section zv-partner-network"><div className="container"><div className="zv-section-heading"><div><div className="zv-kicker">OUR MANUFACTURING NETWORK</div><h2>Our verified manufacturing partners.</h2></div><p>Discover approved manufacturers. Join our growing network.</p></div><div className="zv-partner-grid">{partners.map(v=><Link className="zv-partner-card" key={v.id} to={`/store/${v.slug}`}>{v.products?.find(p=>p.image)?.image?<img className="zv5-partner-photo" src={v.products.find(p=>p.image).image} alt="Partner catalog"/>:<div className="zv5-partner-mark"><Factory size={32}/></div>}<strong>{v.storeName||v.name}</strong><span><MapPin size={14}/> {v.city||"Location not listed"}</span><small><ShieldCheck size={14}/> Verified partner</small><p>{v.tagline||"Explore manufacturing capabilities"}</p><span>View storefront <ArrowRight size={15}/></span></Link>)}</div><div className="zv5-partner-actions"><Link className="zv-button zv-button-secondary" to="/marketplace">Explore partners <ArrowRight size={16}/></Link><Link className="zv-button zv-button-primary" to="/vendor/register">Become a partner</Link></div></div></section>}
+
+      <section className="zv5-overview container" id="who-are-you"><div className="zv-kicker">WHAT WE BUILD</div><h2>From prototypes to production.</h2><div className="zv5-fields">{[[Layers3,"3D printing"],[Cog,"CNC & fabrication"],[FlaskConical,"Moulding & casting"],[Ruler,"Product engineering"],[Clapperboard,"Film & architecture"],[Workflow,"Hybrid manufacturing"]].map(([Icon,label])=><a href="#manufacturing-routes" key={label}><Icon size={24}/><strong>{label}</strong></a>)}</div><div className="zv5-steps">{["Submit your idea","Engineering review","Approve quotation","Manufacture & deliver"].map((label,i)=><div key={label}><b>0{i+1}</b>{label}</div>)}</div></section>
+      <Configure compact/>
       <section className="zv-purpose-band">
         <div className="container zv-purpose-grid">
           <div><span>OUR PURPOSE</span><h2>Make manufacturing more accessible, adaptable and practical.</h2></div>
-          <p>We help engineering teams, manufacturers, product companies and creative studios reduce the distance between an idea and a physical outcome — selecting the right technology, material and production method for the job.</p>
+          <p>The right process, material and production route for your project.</p>
         </div>
       </section>
 
       <section className="zv-section zv-why-section">
         <div className="container">
-          <div className="zv-section-heading"><div><div className="zv-kicker">WHY ZVERTEX</div><h2>Not just a printer. <em>A manufacturing problem-solver.</em></h2></div><p>Different parts need different processes. We help you make an informed decision before committing time and money.</p></div>
+          <div className="zv-section-heading"><div><div className="zv-kicker">WHY ZVERTEX</div><h2>Not just a printer. <em>A manufacturing problem-solver.</em></h2></div><p>Choose the right process before committing to production.</p></div>
           <div className="zv-why-grid">{whyUs.map(([Icon,title,copy])=><article key={title}><div><Icon size={21}/></div><h3>{title}</h3><p>{copy}</p></article>)}</div>
         </div>
       </section>
 
       <section className="zv-section zv-tech-section" id="manufacturing-routes">
         <div className="container">
-          <div className="zv-section-heading"><div><div className="zv-kicker">3D PRINTING TECHNOLOGY & MATERIALS</div><h2>More than one way to <em>build a part.</em></h2></div><p>We use our in-house FDM capability and coordinate specialist additive technologies through project-based manufacturing partners. Technology and material availability are confirmed against each requirement.</p></div>
+          <div className="zv-section-heading"><div><div className="zv-kicker">3D PRINTING TECHNOLOGY & MATERIALS</div><h2>More than one way to <em>build a part.</em></h2></div><p>In-house FDM. Specialist processes through partners, subject to project review.</p></div>
           <div className="zv-tech-grid">{technologyRoutes.map((item,i)=><article className="zv-tech-card" key={item.title}>
             <div className="zv-tech-image"><img src={item.image} alt={item.alt} loading="lazy"/><span>{item.tag}</span></div>
             <div className="zv-tech-content"><div className="zv-tech-title-row"><h3>{item.title}</h3><small>{item.status}</small></div><p>{item.detail}</p><div className="zv-materials"><strong>Material examples</strong><span>{item.materials}</span></div></div>
@@ -94,7 +102,7 @@ export default function Home() {
       </section>
 
       <section className="zv-section" id="manufacturing-catalog"><div className="container"><div className="zv-section-heading"><div><div className="zv-kicker">ONE PLATFORM · MULTIPLE PROCESSES</div><h2>Explore the manufacturing ecosystem.</h2></div><p>FDM is our in-house capability. All other processes and materials are subject to engineering review and partner availability.</p></div><div className="zv-why-grid">{Object.entries(processGroups).map(([group,items])=><article key={group}><h3>{group}</h3><p>{items.join(' · ')}</p></article>)}</div><h2>Material possibilities</h2><div className="zv-why-grid">{Object.entries(materialGroups).map(([group,items])=><article key={group}><h3>{group}</h3><p>{items.join(' · ')}</p></article>)}</div><h2>Hybrid manufacturing pathways</h2><div className="zv-why-grid">{hybridRoutes.map(([name,route])=><article key={name}><h3>{name}</h3><p>{route}</p></article>)}</div><Link className="zv-button zv-button-primary" to="/configure">Configure your project</Link></div></section>
-      <section className="zv-film-section" id="film-production">
+      <section className="zv-film-section" id="applications">
         <div className="container zv-film-grid">
           <div className="zv-film-photo"><img src="/showcase/cap-film-props.jpg" alt="Large 3D printed mech sculpture being assembled in a workshop, representative of production prop fabrication" loading="lazy"/><span>FILM · OTT · THEATRE · DISPLAY</span></div>
           <div className="zv-film-copy"><div className="zv-kicker">A DEDICATED CREATIVE MANUFACTURING VERTICAL</div><h2>Film production <em>props & physical builds.</em></h2><p>We welcome requirements from film production houses, art departments, prop designers and creative studios. From a digital sculpt or reference image, we can help develop physical props using suitable 3D printing, moulding, fabrication and finishing routes.</p>
@@ -121,7 +129,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="zv-process-section"><div className="container zv-process-layout"><div><div className="zv-kicker zv-kicker-light">HOW WE WORK</div><h2>One brief.<br/><em>The right route.</em></h2><p>Send the part, drawing or problem. We assess what it needs to do, then recommend the manufacturing route that makes sense.</p></div><div className="zv-process-list">
+      <section className="zv-process-section"><div className="container zv-process-layout"><div><div className="zv-kicker zv-kicker-light">HOW WE WORK</div><h2>One brief.<br/><em>The right route.</em></h2><p>Share your brief. We recommend the right manufacturing route.</p></div><div className="zv-process-list">
         <div><span>01</span><div><strong>Share your requirement</strong><p>Upload CAD, STL, STEP, drawing, reference photo or a short description.</p></div></div>
         <div><span>02</span><div><strong>Engineering & process review</strong><p>We assess function, geometry, material, quantity, tolerance and finish.</p></div></div>
         <div><span>03</span><div><strong>Route & quotation</strong><p>We recommend additive, machining, moulding or a hybrid combination and explain the scope.</p></div></div>

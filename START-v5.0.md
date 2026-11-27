@@ -1,0 +1,6 @@
+# Zvertex3D v5.0 local-test release
+Based on full v4.5 source. Keep v4.5 backup. Run npm install and npm run build in client, then netlify link and netlify dev at root. Apply migrations/v5.0.sql in Supabase after reviewing existing bucket settings. Existing v4.5 migration is required.
+
+New: manufacturing-first hero, capability tiles, process steps, renamed Product Innovation Hub, live model color swatches, partner showcase, signed-in name, owner-only embedded storefront editor, signed direct uploads for guest quote and vendor catalog up to 7 MiB. Catalog images are public; staging and quote attachments remain private. No paid service added.
+
+Not production-certified: test signed upload URL/CORS and 7 MiB uploads, private bucket MIME settings, unauthorized edits, vendor listing deletion, navigation/logout, mobile layout, recovery, payment and order allocation. Guest upload issuance needs abuse/rate-limit controls and abandoned upload cleanup before public rollout. Catalog deletion removes listings, not stored image objects. AI reconstruction remains disabled as in v4.5. Existing authentication token expiry remains unchanged. Legacy server code retained; Netlify is target. No live database or deployment changed here.
